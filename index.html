@@ -58,7 +58,37 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:900;lett
 .bmbox{width:min(400px,100%);background:var(--bg);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 30px 80px rgba(0,0,0,.4)}
 .bmh{display:flex;gap:14px;align-items:center;margin-bottom:6px}.bmh b{font-size:18px;overflow-wrap:anywhere}.bmh p{margin:4px 0 0;color:var(--mute);font-size:14px}
 .bmc{flex:none;width:64px;aspect-ratio:2/3;border-radius:3px 6px 6px 3px;overflow:hidden;background:var(--card);box-shadow:0 0 0 1px var(--line)}.bmc img{width:100%;height:100%;object-fit:cover;display:block}
-@media (max-width:600px){.shelf{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:24px 14px}.head .btns{width:100%}.head .btn{flex:1}}
+.btn.ghost{border-color:var(--line);display:inline-flex;align-items:center;gap:6px}.btn.ghost svg{width:16px;height:16px}.btn.ghost.on{border-color:var(--red);color:var(--red)}
+.back{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 12px 0 4px;margin:0 0 6px -6px;border:0;border-radius:10px;background:none;color:var(--ink);font-size:16px;font-weight:600;cursor:pointer}.back svg{width:22px;height:22px}
+.bhero{display:flex;gap:clamp(16px,3vw,32px);align-items:flex-end;margin:6px 0 32px}
+.bcv{position:relative;flex:none;width:clamp(110px,18vw,190px);aspect-ratio:2/3;border-radius:4px 10px 10px 4px;overflow:hidden;background:var(--card);box-shadow:0 0 0 1px var(--line),0 18px 34px -18px rgba(0,0,0,.65)}
+.bcv img{width:100%;height:100%;object-fit:cover;display:block}
+.bcv .ph{position:absolute;inset:0;display:grid;place-items:center;padding:12px;font-weight:800;text-align:center;overflow-wrap:anywhere}
+.binfo h1{font-size:clamp(26px,4.4vw,42px);overflow-wrap:anywhere}.binfo .btns{margin-top:16px}
+.binfo .btn{white-space:normal;line-height:1.25;padding-block:8px;max-width:100%}
+.ch2{font-size:17px;margin:0 0 14px}
+.chs{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:24px 18px}
+.chno{position:absolute;top:6px;left:12px;background:rgba(0,0,0,.62);color:#fff;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;font-variant-numeric:tabular-nums}
+.cvb.cur{box-shadow:0 0 0 3px var(--red),0 14px 26px -16px rgba(0,0,0,.6)}
+body.blurcv .cvb img,body.blurcv .bcv img,body.blurcv .bmc img{filter:blur(18px) saturate(.7);transform:scale(1.15)}
+#pv{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.45)}#pv[hidden]{display:none}
+.pvh b{font-size:19px}.pvh{margin-bottom:4px}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;border-bottom:1px solid var(--line);font-size:16px;cursor:pointer}
+.tg input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;margin:0;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .2s}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.tg input:checked{background:var(--red)}.tg input:checked::after{transform:translateX(20px)}.tg input:disabled{opacity:.4;cursor:default}
+.note{font-size:13px;color:var(--mute);margin:4px 0 0}
+#lock{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 24px 24px;background:var(--stage);color:#eee}#lock[hidden]{display:none}
+.lk{width:min(320px,100%);text-align:center}.lki{width:34px;height:34px;color:var(--red)}
+.lkt{font-size:19px;font-weight:650;margin:10px 0 18px}
+.dots{display:flex;justify-content:center;gap:18px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid #bbb}.dots i.on{background:#eee;border-color:#eee}
+.dots.shake{animation:sh .35s}@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.lke{min-height:22px;color:#ff8a7c;font-size:14px;margin:10px 0 14px}
+.pad{display:grid;grid-template-columns:repeat(3,72px);justify-content:center;gap:14px 24px}
+.pad button{width:72px;height:72px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:28px;cursor:pointer;-webkit-user-select:none;user-select:none}
+.pad button:active{background:rgba(255,255,255,.26)}.pad button.t{background:transparent;font-size:16px;color:#bbb}
+.lkl{margin-top:18px;border:0;background:none;color:#9a9a9a;font-size:14px;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:600px){.shelf{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:24px 14px}.chs{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.bhero{align-items:flex-start}.binfo .btn{min-height:44px;padding:0 14px}.head .btns{width:100%}.head .btn{flex:1 1 auto;min-width:fit-content;padding:0 16px}}
 #reader{position:fixed;inset:0;background:var(--stage);color:#eee;display:none;overflow:hidden;z-index:5}
 #reader.on{display:block}
 #stage{position:absolute;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
@@ -134,16 +164,20 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:900;lett
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4.5" cy="6" r="1.4" fill="currentColor"/><circle cx="4.5" cy="12" r="1.4" fill="currentColor"/><circle cx="4.5" cy="18" r="1.4" fill="currentColor"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
 <main class="start" id="start">
+<section id="vShelf">
   <div class="head">
     <div>
       <h1>书架</h1>
       <p class="sub">加入一个文件夹就是一本书，里面的小文件夹是章节，点封面直接看。</p>
     </div>
     <div class="btns">
+      <button class="btn ghost" id="privBtn" type="button"><svg><use href="#i-lock"/></svg><span>隐私</span></button>
       <button class="btn pri" id="addDir" type="button">＋ 加入文件夹</button>
       <button class="btn" id="addZip" type="button">＋ 加入压缩包</button>
     </div>
@@ -179,6 +213,24 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:900;lett
   </details>
   <p class="store" id="store"></p>
   <p class="quick"><button class="link" id="quick" type="button">不加入书架，临时看一下</button></p>
+</section>
+<section id="vBook" hidden>
+  <button class="back" id="bBack" type="button"><svg><use href="#i-back"/></svg>书架</button>
+  <div class="bhero">
+    <div class="bcv" id="bCv"></div>
+    <div class="binfo">
+      <h1 id="bT"></h1>
+      <p class="sub" id="bI"></p>
+      <div class="btns">
+        <button class="btn pri" id="bGo" type="button"></button>
+        <button class="btn" id="bFirst" type="button">从第一章开始</button>
+        <button class="btn" id="bMore" type="button" aria-label="这本书的选项">⋯</button>
+      </div>
+    </div>
+  </div>
+  <h2 class="ch2">章节</h2>
+  <ul class="shelf chs" id="chs"></ul>
+</section>
   <input type="file" id="inAddDir" webkitdirectory multiple hidden>
   <input type="file" id="inAddZip" multiple accept=".zip,.cbz,application/zip" hidden>
   <input type="file" id="inFiles" multiple accept="image/*,.heic,.heif,.webp,.avif,.zip,.cbz,application/zip" hidden>
@@ -237,6 +289,27 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:900;lett
     <div class="row"><div class="lab">条漫宽度</div><div class="seg" data-k="width"></div></div>
     <div class="row"><div class="lab"><span>自动翻页间隔</span><span id="secV"></span></div><input type="range" id="sec" min="2" max="30" step="1"></div>
     <div class="row"><div class="lab"><span>条漫自动滚动速度</span><span id="spdV"></span></div><input type="range" id="speed" min="20" max="400" step="10"></div>
+  </div>
+</div>
+<div id="pv" hidden>
+  <div class="bmbox" role="dialog" aria-label="隐私模式">
+    <div class="pvh"><b>隐私模式</b><p class="sub">打开后，每次进入这个 App 都要输入 4 位密码；切到别的 App 或锁屏时会自动锁上。</p></div>
+    <label class="tg"><span>隐私模式</span><input type="checkbox" id="pvOn" role="switch"></label>
+    <label class="tg"><span>封面打码</span><input type="checkbox" id="pvBlur" role="switch"></label>
+    <button class="btn" id="pvLock" type="button">现在锁上</button>
+    <button class="btn" id="pvChange" type="button">修改密码</button>
+    <p class="note">这是一道门锁，防止别人随手打开看到；图片本身没有加密。忘记密码只能清空书架重来。</p>
+    <button class="link" id="pvDone" type="button">完成</button>
+  </div>
+</div>
+<div id="lock" hidden>
+  <div class="lk">
+    <svg class="lki"><use href="#i-lock"/></svg>
+    <p class="lkt" id="lkT">输入密码</p>
+    <div class="dots" id="lkDots"><i></i><i></i><i></i><i></i></div>
+    <p class="lke" id="lkE" role="alert"></p>
+    <div class="pad" id="pad"></div>
+    <button class="lkl" id="lkForgot" type="button">忘记密码</button>
   </div>
 </div>
 <div id="busy"><div id="busyT">正在读取…</div></div>
@@ -312,17 +385,18 @@ async function parseFiles(list){
   return{name,items};
 }
 async function openFiles(list){const p=await parseFiles(list);if(p)startBook(p.name,p.items,p.name+'|'+p.items.length,null)}
-function startBook(name,items,id,shelfRec){
+function startBook(name,items,id,shelfRec,startPage){
   closeBook(true);
   book={name,items,pages:[],chapters:[],urls:new Map(),pending:new Map(),id,shelf:shelfRec?shelfRec.id:null};
   const rec=shelfRec?shelfRec.prog:store.get('cr:recent',[]).find(r=>r.id===id);
   book.done=new Set(rec?.done||[]);
   sortPages();
-  cur=rec&&rec.page>0&&rec.page<items.length?rec.page:0;
+  cur=startPage!=null?Math.max(0,Math.min(items.length-1,startPage)):rec&&rec.page>0&&rec.page<items.length?rec.page:0;
   reader.classList.add('on');document.body.style.overflow='hidden';
   applyMode();
   const nc=book.chapters.length;
-  if(cur)toast(`从上次读到的「${nc>1?CH().name+' ':''}第 ${cur-CH().start+1} 页」继续`);
+  if(startPage!=null){if(nc>1)toast(CH().name+(cur>CH().start?` · 第 ${cur-CH().start+1} 页`:''))}
+  else if(cur)toast(`从上次读到的「${nc>1?CH().name+' ':''}第 ${cur-CH().start+1} 页」继续`);
   else if(nc>1)toast(`识别到 ${nc} 个章节，点屏幕中间可以打开目录`);
   showHud(true);
 }
@@ -358,7 +432,7 @@ function closeBook(silent){
   if(book)for(const u of book.urls.values())URL.revokeObjectURL(u);
   book=null;sc=-1;io?.disconnect();spread.replaceChildren();strip.replaceChildren();
   $('#panel').classList.remove('on');
-  if(!silent){reader.classList.remove('on');document.body.style.overflow='';const d=document;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d)?.catch?.(()=>{});setTimeout(renderShelf,450)}
+  if(!silent){reader.classList.remove('on');document.body.style.overflow='';const d=document;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d)?.catch?.(()=>{});setTimeout(renderView,450)}
 }
 
 /* ---- chapters and spreads ---- */
@@ -387,7 +461,8 @@ async function renderPaged(){
     const us=await Promise.all(s.map(url));
     if(my!==seq)return;
     us.forEach((u,k)=>imgs[k].src=u);
-    await Promise.all(imgs.map(im=>im.decode().catch(()=>{})));
+    // decode() can stall in a background page; never let it hold the page turn for long
+    await Promise.all(imgs.map(im=>Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,1500))])));
   }catch(e){if(my===seq)toast(e.message||'这一页读取失败')}
   finally{clearTimeout(slow);if(my===seq)busy(false)}
   if(my!==seq)return;
@@ -606,7 +681,7 @@ $('#full').onclick=async()=>{
   catch{toast('这里不能全屏。点中间可以隐藏工具栏')}
 };
 document.addEventListener('keydown',e=>{
-  if(!book||e.target.tagName==='INPUT'&&e.target.type!=='range')return;
+  if(locked||!book||e.target.tagName==='INPUT'&&e.target.type!=='range')return;
   const k=e.key;
   if(k==='Escape'){if($('#toc').classList.contains('on'))openToc(false);else if(endOn)hideEnd();else togglePanel(false);return}
   if($('#toc').classList.contains('on'))return;
@@ -666,33 +741,32 @@ async function addToShelf(list){
   let books=[];try{books=await getBooks()}catch{return toast('这个浏览器不能保存书架（可能开着无痕浏览），只能临时看')}
   if(books.some(b=>b.name===p.name&&b.n===p.items.length))return toast(`「${p.name}」已经在书架上了`);
   navigator.storage?.persist?.().catch(()=>{});
-  const L=layout(p.items,p.name),id=newId(),total=L.pages.length,STEP=12;let size=0,first=null;
+  const L=layout(p.items,p.name),id=newId(),total=L.pages.length,STEP=12,multi=L.chapters.length>1,starts=new Set(L.chapters.map(c=>c.start)),chc={};let size=0,first=null;
   busy(true,`正在加入书架 0 / ${total}`);
   try{
     for(let s=0;s<total;s+=STEP){
       const part=L.pages.slice(s,s+STEP),blobs=await Promise.all(part.map(x=>x.get()));
       if(!first)first=blobs[0];for(const b of blobs)size+=b.size;
       await putPages(blobs.map((blob,k)=>({b:id,i:s+k,blob})));
+      if(multi)for(let k=0;k<blobs.length;k++)if(starts.has(s+k))chc[L.pages[s+k].path]=await makeCover(blobs[k]);
       busy(true,`正在加入书架 ${Math.min(s+STEP,total)} / ${total}`);
     }
-    await putBook({id,name:p.name,n:total,ch:L.chapters.length,size,added:Date.now(),last:0,cover:await makeCover(first),pages:L.pages.map(x=>x.path),prog:null});
-    busy(false);toast(`已加入书架：${p.name}`);renderShelf();
+    await putBook({id,name:p.name,n:total,ch:L.chapters.length,size,added:Date.now(),last:0,cover:chc[L.pages[0].path]||await makeCover(first),chc,pages:L.pages.map(x=>x.path),prog:null});
+    busy(false);toast(`已加入书架：${p.name}`);renderView();
   }catch(e){
     busy(false);await delBook(id).catch(()=>{});
     toast(e?.name==='QuotaExceededError'?'iPad 给这个 App 的空间不够了，删掉几本书再试':`没加进去：${e?.message||e}`);
   }
 }
-async function openShelf(id,fromStart){
+// opt.page: open at this page of the sorted book (a chapter's first page); opt.fromStart: page 0; neither: resume
+async function openShelf(id,opt={}){
   let rec;try{rec=await getBook(id)}catch{}
   if(!rec)return toast('找不到这本书了');
-  if(fromStart&&rec.prog)rec.prog={...rec.prog,page:0};
-  startBook(rec.name,rec.pages.map((path,i)=>({path,ord:i,get:()=>getPage(id,i)})),'shelf:'+id,rec);
+  startBook(rec.name,shelfItems(rec),'shelf:'+id,rec,opt.fromStart?0:opt.page);
 }
+const shelfItems=rec=>rec.pages.map((path,i)=>({path,ord:i,get:()=>getPage(rec.id,i)}));
 let coverUrls=[],menuBook=null,delArm=false;
-function coverEl(bk){
-  if(bk.cover){const im=new Image();const u=URL.createObjectURL(bk.cover);coverUrls.push(u);im.src=u;im.alt='';return im}
-  const d=document.createElement('div');d.className='ph';d.textContent=bk.name;return d;
-}
+const coverEl=bk=>coverImg(bk.cover,bk.name,coverUrls);
 function progText(bk){
   const p=bk.prog,size=bk.ch>1?`${bk.ch} 章`:`${bk.n} 页`;
   if(!p)return`未读 · ${size}`;
@@ -710,7 +784,7 @@ async function renderShelf(){
     const cv=document.createElement('button');cv.type='button';cv.className='cvb';cv.setAttribute('aria-label',`打开 ${bk.name}`);cv.append(coverEl(bk));
     if(bk.prog&&bk.prog.pct>0&&bk.prog.pct<100){const pb=document.createElement('div');pb.className='pbar';const i=document.createElement('i');i.style.width=bk.prog.pct+'%';pb.append(i);cv.append(pb)}
     if(bk.prog?.pct>=100){const t=document.createElement('span');t.className='done-tag';t.textContent='读完';cv.append(t)}
-    cv.onclick=()=>openShelf(bk.id);
+    cv.onclick=()=>bk.ch>1?showBook(bk.id):openShelf(bk.id);
     const more=document.createElement('button');more.type='button';more.className='more';more.textContent='⋯';more.setAttribute('aria-label',`${bk.name} 的选项`);more.onclick=()=>openMenu(bk);
     const h=document.createElement('h3');h.textContent=bk.name;
     const m=document.createElement('p');m.textContent=progText(bk);
@@ -734,15 +808,169 @@ function openMenu(bk){
 function closeMenu(){$('#bm').hidden=true;menuBook=null}
 $('#bmCancel').onclick=closeMenu;
 $('#bm').addEventListener('click',e=>{if(e.target.id==='bm')closeMenu()});
-$('#bmOpen').onclick=()=>{const b=menuBook;closeMenu();openShelf(b.id,b.prog?.pct>=100)};
-$('#bmStart').onclick=()=>{const b=menuBook;closeMenu();openShelf(b.id,true)};
+$('#bmOpen').onclick=()=>{const b=menuBook;closeMenu();openShelf(b.id,{fromStart:b.prog?.pct>=100})};
+$('#bmStart').onclick=()=>{const b=menuBook;closeMenu();openShelf(b.id,{fromStart:true})};
 $('#bmDel').onclick=async()=>{
   if(!delArm){delArm=true;$('#bmDel').textContent='确定删除？再点一次（删了不能恢复）';return}
   const b=menuBook;closeMenu();
   try{await delBook(b.id);toast(`已删除「${b.name}」，原来的文件夹不受影响`)}catch{toast('删除失败')}
-  renderShelf();
+  view='shelf';renderView();
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#bm').hidden)closeMenu()});
+
+/* ---- book page: the chapters of one book, each with its first picture as cover ---- */
+let view='shelf',viewId=null,bookUrls=[],bookSeq=0;
+function showView(v){view=v;$('#vShelf').hidden=v!=='shelf';$('#vBook').hidden=v!=='book'}
+function renderView(){if(view==='book'&&viewId)return showBook(viewId);showView('shelf');return renderShelf()}
+function coverImg(blob,name,bag){
+  if(blob){const im=new Image(),u=URL.createObjectURL(blob);bag.push(u);im.src=u;im.alt='';return im}
+  const d=document.createElement('div');d.className='ph';d.textContent=name;return d;
+}
+async function showBook(id){
+  let rec;try{rec=await getBook(id)}catch{}
+  if(!rec){viewId=null;return renderView()}
+  const my=++bookSeq,switching=view!=='book'||viewId!==id;viewId=id;showView('book');if(switching)scrollTo(0,0);
+  bookUrls.forEach(u=>URL.revokeObjectURL(u));bookUrls=[];
+  const L=layout(shelfItems(rec),rec.name),p=rec.prog,done=new Set(p?.done||[]),chc=rec.chc||{};
+  const ci=p?L.chapters.findIndex(c=>p.page>=c.start&&p.page<=c.end):-1,reading=p&&p.pct<100&&ci>=0;
+  $('#bT').textContent=rec.name;
+  $('#bI').textContent=`${L.chapters.length} 章 · ${rec.n} 页 · ${fmt(rec.size||0)}`+(p?(p.pct>=100?' · 已读完':p.pct>0?` · 读了 ${p.pct}%`:' · 刚开始看'):' · 还没看');
+  $('#bCv').replaceChildren(coverImg(rec.cover,rec.name,bookUrls));
+  const go=$('#bGo');
+  if(reading){const c=L.chapters[ci];go.textContent=`继续阅读：${c.name} 第 ${p.page-c.start+1} 页`;go.onclick=()=>openShelf(id)}
+  else{go.textContent=p?'从第一章再看一遍':'从第一章开始看';go.onclick=()=>openShelf(id,{fromStart:true})}
+  $('#bFirst').hidden=!(reading&&p.page>0);$('#bFirst').onclick=()=>openShelf(id,{fromStart:true});
+  $('#bMore').onclick=()=>openMenu(rec);
+  $('#chs').replaceChildren(...L.chapters.map((c,k)=>{
+    const li=document.createElement('li');li.className='bk';
+    const path=L.pages[c.start].path,len=c.end-c.start+1;
+    const cv=document.createElement('button');cv.type='button';cv.className='cvb'+(reading&&k===ci?' cur':'');cv.dataset.path=path;cv.setAttribute('aria-label',`打开 ${c.name}`);
+    cv.append(coverImg(chc[path],c.name,bookUrls));
+    const no=document.createElement('span');no.className='chno';no.textContent=k+1;cv.append(no);
+    let meta=`${len} 页`;
+    if(reading&&k===ci){const r=p.page-c.start+1;meta=`正在看 · 第 ${r} / ${len} 页`;const pb=document.createElement('div');pb.className='pbar';const i=document.createElement('i');i.style.width=Math.round(r/len*100)+'%';pb.append(i);cv.append(pb)}
+    else if(done.has(c.name)){meta=`已读 · ${len} 页`;const t=document.createElement('span');t.className='done-tag';t.textContent='读完';cv.append(t)}
+    cv.onclick=()=>openShelf(id,{page:reading&&k===ci?p.page:c.start});
+    const h=document.createElement('h3');h.textContent=c.name;
+    const m=document.createElement('p');m.textContent=meta;
+    li.append(cv,h,m);return li}));
+  fillChapterCovers(rec,L,my);
+}
+// books added before chapter covers existed get theirs here, one at a time, and keep them
+async function fillChapterCovers(rec,L,my){
+  const chc={...(rec.chc||{})};let added=0;
+  for(const c of L.chapters){
+    const path=L.pages[c.start].path;if(chc[path])continue;
+    if(my!==bookSeq||view!=='book')break;
+    try{
+      const cv=await makeCover(await getPage(rec.id,L.pages[c.start].ord));if(!cv)continue;
+      chc[path]=cv;added++;
+      const btn=[...$('#chs').querySelectorAll('.cvb')].find(b=>b.dataset.path===path);
+      if(btn&&my===bookSeq)btn.querySelector('.ph')?.replaceWith(coverImg(cv,'',bookUrls));
+    }catch{}
+  }
+  if(added)try{const r=await getBook(rec.id);if(r){r.chc={...(r.chc||{}),...chc};await putBook(r)}}catch{}
+}
+$('#bBack').onclick=()=>{viewId=null;view='shelf';renderView();scrollTo(0,0)};
+
+/* ---- privacy mode: a 4-digit lock when the app opens and whenever it goes to the background ---- */
+const PV=Object.assign({on:false,blur:true},store.get('cr:priv',{}));
+let locked=false,pinResolve=null,pinBuf='',forgotArm=false;
+const savePV=()=>store.set('cr:priv',PV);
+async function hashPin(pin,salt){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pin));return[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+async function checkPin(pin){const k=store.get('cr:pin',null);return!!k&&await hashPin(pin,k.salt)===k.hash}
+async function savePin(pin){const salt=newId();store.set('cr:pin',{salt,hash:await hashPin(pin,salt)})}
+function applyPrivacy(){
+  document.body.classList.toggle('blurcv',PV.on&&PV.blur);
+  $('#privBtn span').textContent=PV.on?'隐私：开':'隐私';$('#privBtn').classList.toggle('on',PV.on);
+}
+function drawDots(){[...$('#lkDots').children].forEach((d,i)=>d.classList.toggle('on',i<pinBuf.length))}
+function askPin(title,{cancel=false,forgot=false,error=''}={}){
+  if(pinResolve)endPin(null);
+  return new Promise(res=>{
+    pinResolve=res;pinBuf='';drawDots();
+    $('#lkT').textContent=title;$('#lkE').textContent=error;
+    if(error){const d=$('#lkDots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')}
+    $('#lkCancel').style.visibility=cancel?'visible':'hidden';
+    $('#lkForgot').hidden=!forgot;forgotArm=false;$('#lkForgot').textContent='忘记密码';
+    $('#lock').hidden=false;
+  });
+}
+function endPin(v){const r=pinResolve;pinResolve=null;if(r)r(v)}
+function pinKey(k){
+  if(!pinResolve)return;
+  if(k==='del'){pinBuf=pinBuf.slice(0,-1);return drawDots()}
+  if(pinBuf.length>=4)return;
+  pinBuf+=k;drawDots();
+  if(pinBuf.length===4){const v=pinBuf;setTimeout(()=>endPin(v),150)}
+}
+$('#pad').replaceChildren(...['1','2','3','4','5','6','7','8','9','cancel','0','del'].map(k=>{
+  const b=document.createElement('button');b.type='button';
+  if(k==='cancel'){b.id='lkCancel';b.className='t';b.textContent='取消';b.onclick=()=>endPin(null)}
+  else if(k==='del'){b.className='t';b.textContent='删除';b.setAttribute('aria-label','删除一位');b.onclick=()=>pinKey('del')}
+  else{b.textContent=k;b.onclick=()=>pinKey(k)}
+  return b}));
+function hideLock(){if(!locked)$('#lock').hidden=true}
+async function lockNow(){
+  if(!PV.on||locked||!store.get('cr:pin',null))return;
+  if(pinResolve)endPin(null);
+  locked=true;if(book)setPlay(false);closeMenu();$('#pv').hidden=true;
+  let error='';
+  for(;;){
+    const v=await askPin('输入密码',{forgot:true,error});
+    if(v&&await checkPin(v))break;
+    error=v?'密码不对，再试一次':'';
+  }
+  locked=false;$('#lock').hidden=true;
+  if(!book)renderView();
+}
+$('#lkForgot').onclick=async()=>{
+  if(!forgotArm){forgotArm=true;$('#lkForgot').textContent='再点一次：清空书架里的所有书，并关掉隐私模式';return}
+  try{(await dbP)?.close()}catch{}
+  await new Promise(r=>{const q=indexedDB.deleteDatabase('comic-shelf');q.onsuccess=q.onerror=q.onblocked=()=>r()});
+  ['cr:priv','cr:pin','cr:recent'].forEach(k=>{try{localStorage.removeItem(k)}catch{}});
+  location.reload();
+};
+document.addEventListener('keydown',e=>{
+  if($('#lock').hidden)return;
+  if(/^[0-9]$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace')pinKey('del');else if(e.key==='Escape'&&!locked)endPin(null);
+  e.stopImmediatePropagation();e.preventDefault();
+},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)lockNow()});
+addEventListener('pagehide',()=>lockNow());
+
+function openPv(){
+  $('#pvOn').checked=PV.on;$('#pvBlur').checked=PV.blur;$('#pvBlur').disabled=!PV.on;
+  $('#pvChange').hidden=!PV.on;$('#pvLock').hidden=!PV.on;$('#pv').hidden=false;
+}
+$('#privBtn').onclick=openPv;
+$('#pvDone').onclick=()=>{$('#pv').hidden=true};
+$('#pv').addEventListener('click',e=>{if(e.target.id==='pv')$('#pv').hidden=true});
+$('#pvOn').onchange=async e=>{
+  const want=e.target.checked;e.target.checked=PV.on;
+  if(want){
+    const a=await askPin('设置 4 位密码',{cancel:true});if(!a)return hideLock();
+    const b=await askPin('再输一次确认',{cancel:true});hideLock();
+    if(b!==a)return toast(b?'两次输入的不一样，隐私模式没有打开':'已取消');
+    await savePin(a);PV.on=true;savePV();toast('隐私模式已打开：每次进入和离开都会锁上');
+  }else{
+    const v=await askPin('输入密码，关闭隐私模式',{cancel:true});hideLock();
+    if(!v)return;
+    if(!await checkPin(v))return toast('密码不对，隐私模式还开着');
+    PV.on=false;savePV();toast('隐私模式已关闭');
+  }
+  applyPrivacy();openPv();
+};
+$('#pvBlur').onchange=e=>{PV.blur=e.target.checked;savePV();applyPrivacy()};
+$('#pvChange').onclick=async()=>{
+  const o=await askPin('输入现在的密码',{cancel:true});if(!o)return hideLock();
+  if(!await checkPin(o)){hideLock();return toast('密码不对')}
+  const a=await askPin('输入新密码',{cancel:true});if(!a)return hideLock();
+  const b=await askPin('再输一次新密码',{cancel:true});hideLock();
+  if(a!==b)return toast('两次输入的不一样，密码没有改');
+  await savePin(a);toast('密码已修改');
+};
+$('#pvLock').onclick=()=>{$('#pv').hidden=true;lockNow()};
 
 /* ---- start screen wiring ---- */
 const inAD=$('#inAddDir'),inAZ=$('#inAddZip'),inF=$('#inFiles');
@@ -769,7 +997,7 @@ document.addEventListener('drop',async e=>{
   try{for(const en of ens)await walk(en,'')}catch{}
   busy(false);addToShelf(out);
 });
-renderSettings();renderShelf();
+renderSettings();applyPrivacy();renderView();if(PV.on)lockNow();
 window.comicReader={open:openFiles,add:addToShelf};
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
