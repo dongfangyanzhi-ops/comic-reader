@@ -293,10 +293,8 @@ body.blurcv .cvb img,body.blurcv .bcv img,body.blurcv .bmc img{filter:blur(18px)
 </div>
 <div id="pv" hidden>
   <div class="bmbox" role="dialog" aria-label="隐私模式">
-    <div class="pvh"><b>隐私模式</b><p class="sub">打开后，每次进入这个 App 都要输入 4 位密码；切到别的 App 或锁屏时会自动锁上。</p></div>
+    <div class="pvh"><b>隐私模式</b><p class="sub">打开后，每次进入这个 App 都要输入 4 位密码，切到别的 App 或锁屏会自动锁上，书架封面会打码。密码只在第一次打开时设置，之后开关都不用重设，关闭时要输一次密码。</p></div>
     <label class="tg"><span>隐私模式</span><input type="checkbox" id="pvOn" role="switch"></label>
-    <label class="tg"><span>封面打码</span><input type="checkbox" id="pvBlur" role="switch"></label>
-    <button class="btn" id="pvLock" type="button">现在锁上</button>
     <button class="btn" id="pvChange" type="button">修改密码</button>
     <p class="note">这是一道门锁，防止别人随手打开看到；图片本身没有加密。忘记密码只能清空书架重来。</p>
     <button class="link" id="pvDone" type="button">完成</button>
@@ -432,7 +430,7 @@ function closeBook(silent){
   if(book)for(const u of book.urls.values())URL.revokeObjectURL(u);
   book=null;sc=-1;io?.disconnect();spread.replaceChildren();strip.replaceChildren();
   $('#panel').classList.remove('on');
-  if(!silent){reader.classList.remove('on');document.body.style.overflow='';const d=document;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d)?.catch?.(()=>{});setTimeout(renderView,450)}
+  if(!silent){reader.classList.remove('on');document.body.style.overflow='';const d=document;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d)?.catch?.(()=>{});renderView();setTimeout(renderView,450)}
 }
 
 /* ---- chapters and spreads ---- */
@@ -765,8 +763,7 @@ async function openShelf(id,opt={}){
   startBook(rec.name,shelfItems(rec),'shelf:'+id,rec,opt.fromStart?0:opt.page);
 }
 const shelfItems=rec=>rec.pages.map((path,i)=>({path,ord:i,get:()=>getPage(rec.id,i)}));
-let coverUrls=[],menuBook=null,delArm=false;
-const coverEl=bk=>coverImg(bk.cover,bk.name,coverUrls);
+let menuBook=null,delArm=false;
 function progText(bk){
   const p=bk.prog,size=bk.ch>1?`${bk.ch} 章`:`${bk.n} 页`;
   if(!p)return`未读 · ${size}`;
@@ -776,12 +773,11 @@ function progText(bk){
 async function renderShelf(){
   let books=[];
   try{books=await getBooks()}catch{$('#store').textContent='这个浏览器不能保存书架（可能开着无痕浏览），只能临时看。'}
-  coverUrls.forEach(u=>URL.revokeObjectURL(u));coverUrls=[];
   books.sort((a,b)=>(b.last||b.added)-(a.last||a.added));
   $('#empty').hidden=books.length>0;$('#help').open=!books.length;
   $('#shelf').replaceChildren(...books.map(bk=>{
     const li=document.createElement('li');li.className='bk';
-    const cv=document.createElement('button');cv.type='button';cv.className='cvb';cv.setAttribute('aria-label',`打开 ${bk.name}`);cv.append(coverEl(bk));
+    const cv=document.createElement('button');cv.type='button';cv.className='cvb';cv.setAttribute('aria-label',`打开 ${bk.name}`);cv.append(coverImg(bk.cover,bk.name,'s:'+bk.id));
     if(bk.prog&&bk.prog.pct>0&&bk.prog.pct<100){const pb=document.createElement('div');pb.className='pbar';const i=document.createElement('i');i.style.width=bk.prog.pct+'%';pb.append(i);cv.append(pb)}
     if(bk.prog?.pct>=100){const t=document.createElement('span');t.className='done-tag';t.textContent='读完';cv.append(t)}
     cv.onclick=()=>bk.ch>1?showBook(bk.id):openShelf(bk.id);
@@ -797,7 +793,7 @@ async function renderShelf(){
 }
 function openMenu(bk){
   menuBook=bk;delArm=false;
-  const c=$('#bmC');c.replaceChildren(coverEl(bk));
+  const c=$('#bmC');c.replaceChildren(coverImg(bk.cover,bk.name,'m:'+bk.id));
   $('#bmT').textContent=bk.name;
   $('#bmI').textContent=`${bk.ch>1?bk.ch+' 章 · ':''}${bk.n} 页 · ${fmt(bk.size||0)} · ${day(bk.added)}加入`;
   $('#bmOpen').textContent=bk.prog?(bk.prog.pct>=100?'再看一遍':'继续阅读'):'开始阅读';
@@ -813,29 +809,34 @@ $('#bmStart').onclick=()=>{const b=menuBook;closeMenu();openShelf(b.id,{fromStar
 $('#bmDel').onclick=async()=>{
   if(!delArm){delArm=true;$('#bmDel').textContent='确定删除？再点一次（删了不能恢复）';return}
   const b=menuBook;closeMenu();
+  dropCovers(b.id);
   try{await delBook(b.id);toast(`已删除「${b.name}」，原来的文件夹不受影响`)}catch{toast('删除失败')}
   view='shelf';renderView();
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#bm').hidden)closeMenu()});
 
 /* ---- book page: the chapters of one book, each with its first picture as cover ---- */
-let view='shelf',viewId=null,bookUrls=[],bookSeq=0;
+let view='shelf',viewId=null,bookSeq=0;
 function showView(v){view=v;$('#vShelf').hidden=v!=='shelf';$('#vBook').hidden=v!=='book'}
 function renderView(){if(view==='book'&&viewId)return showBook(viewId);showView('shelf');return renderShelf()}
-function coverImg(blob,name,bag){
-  if(blob){const im=new Image(),u=URL.createObjectURL(blob);bag.push(u);im.src=u;im.alt='';return im}
-  const d=document.createElement('div');d.className='ph';d.textContent=name;return d;
+// Each cover spot (shelf card, book header, chapter card, menu) keeps one <img> that stays loaded and is moved
+// into every re-render, so leaving a book never blanks the covers while they are fetched and decoded again.
+const coverNodes=new Map();
+function coverImg(blob,name,key){
+  if(coverNodes.has(key))return coverNodes.get(key);
+  if(!blob){const d=document.createElement('div');d.className='ph';d.textContent=name;return d}
+  const im=new Image();im.alt='';im.decoding='async';im.src=URL.createObjectURL(blob);coverNodes.set(key,im);return im;
 }
+function dropCovers(id){for(const[k,im]of coverNodes)if(k.split(':')[1]===id){URL.revokeObjectURL(im.src);coverNodes.delete(k)}}
 async function showBook(id){
   let rec;try{rec=await getBook(id)}catch{}
   if(!rec){viewId=null;return renderView()}
   const my=++bookSeq,switching=view!=='book'||viewId!==id;viewId=id;showView('book');if(switching)scrollTo(0,0);
-  bookUrls.forEach(u=>URL.revokeObjectURL(u));bookUrls=[];
   const L=layout(shelfItems(rec),rec.name),p=rec.prog,done=new Set(p?.done||[]),chc=rec.chc||{};
   const ci=p?L.chapters.findIndex(c=>p.page>=c.start&&p.page<=c.end):-1,reading=p&&p.pct<100&&ci>=0;
   $('#bT').textContent=rec.name;
   $('#bI').textContent=`${L.chapters.length} 章 · ${rec.n} 页 · ${fmt(rec.size||0)}`+(p?(p.pct>=100?' · 已读完':p.pct>0?` · 读了 ${p.pct}%`:' · 刚开始看'):' · 还没看');
-  $('#bCv').replaceChildren(coverImg(rec.cover,rec.name,bookUrls));
+  $('#bCv').replaceChildren(coverImg(rec.cover,rec.name,'h:'+id));
   const go=$('#bGo');
   if(reading){const c=L.chapters[ci];go.textContent=`继续阅读：${c.name} 第 ${p.page-c.start+1} 页`;go.onclick=()=>openShelf(id)}
   else{go.textContent=p?'从第一章再看一遍':'从第一章开始看';go.onclick=()=>openShelf(id,{fromStart:true})}
@@ -845,7 +846,7 @@ async function showBook(id){
     const li=document.createElement('li');li.className='bk';
     const path=L.pages[c.start].path,len=c.end-c.start+1;
     const cv=document.createElement('button');cv.type='button';cv.className='cvb'+(reading&&k===ci?' cur':'');cv.dataset.path=path;cv.setAttribute('aria-label',`打开 ${c.name}`);
-    cv.append(coverImg(chc[path],c.name,bookUrls));
+    cv.append(coverImg(chc[path],c.name,`c:${id}:${path}`));
     const no=document.createElement('span');no.className='chno';no.textContent=k+1;cv.append(no);
     let meta=`${len} 页`;
     if(reading&&k===ci){const r=p.page-c.start+1;meta=`正在看 · 第 ${r} / ${len} 页`;const pb=document.createElement('div');pb.className='pbar';const i=document.createElement('i');i.style.width=Math.round(r/len*100)+'%';pb.append(i);cv.append(pb)}
@@ -866,7 +867,7 @@ async function fillChapterCovers(rec,L,my){
       const cv=await makeCover(await getPage(rec.id,L.pages[c.start].ord));if(!cv)continue;
       chc[path]=cv;added++;
       const btn=[...$('#chs').querySelectorAll('.cvb')].find(b=>b.dataset.path===path);
-      if(btn&&my===bookSeq)btn.querySelector('.ph')?.replaceWith(coverImg(cv,'',bookUrls));
+      if(btn&&my===bookSeq)btn.querySelector('.ph')?.replaceWith(coverImg(cv,'',`c:${rec.id}:${path}`));
     }catch{}
   }
   if(added)try{const r=await getBook(rec.id);if(r){r.chc={...(r.chc||{}),...chc};await putBook(r)}}catch{}
@@ -881,7 +882,7 @@ async function hashPin(pin,salt){const d=await crypto.subtle.digest('SHA-256',ne
 async function checkPin(pin){const k=store.get('cr:pin',null);return!!k&&await hashPin(pin,k.salt)===k.hash}
 async function savePin(pin){const salt=newId();store.set('cr:pin',{salt,hash:await hashPin(pin,salt)})}
 function applyPrivacy(){
-  document.body.classList.toggle('blurcv',PV.on&&PV.blur);
+  document.body.classList.toggle('blurcv',PV.on);
   $('#privBtn span').textContent=PV.on?'隐私：开':'隐私';$('#privBtn').classList.toggle('on',PV.on);
 }
 function drawDots(){[...$('#lkDots').children].forEach((d,i)=>d.classList.toggle('on',i<pinBuf.length))}
@@ -940,8 +941,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)lockNow()})
 addEventListener('pagehide',()=>lockNow());
 
 function openPv(){
-  $('#pvOn').checked=PV.on;$('#pvBlur').checked=PV.blur;$('#pvBlur').disabled=!PV.on;
-  $('#pvChange').hidden=!PV.on;$('#pvLock').hidden=!PV.on;$('#pv').hidden=false;
+  $('#pvOn').checked=PV.on;$('#pvChange').hidden=!store.get('cr:pin',null);$('#pv').hidden=false;
 }
 $('#privBtn').onclick=openPv;
 $('#pvDone').onclick=()=>{$('#pv').hidden=true};
@@ -949,10 +949,13 @@ $('#pv').addEventListener('click',e=>{if(e.target.id==='pv')$('#pv').hidden=true
 $('#pvOn').onchange=async e=>{
   const want=e.target.checked;e.target.checked=PV.on;
   if(want){
-    const a=await askPin('设置 4 位密码',{cancel:true});if(!a)return hideLock();
-    const b=await askPin('再输一次确认',{cancel:true});hideLock();
-    if(b!==a)return toast(b?'两次输入的不一样，隐私模式没有打开':'已取消');
-    await savePin(a);PV.on=true;savePV();toast('隐私模式已打开：每次进入和离开都会锁上');
+    if(!store.get('cr:pin',null)){
+      const a=await askPin('第一次使用，设置 4 位密码',{cancel:true});if(!a)return hideLock();
+      const b=await askPin('再输一次确认',{cancel:true});hideLock();
+      if(b!==a)return toast(b?'两次输入的不一样，隐私模式没有打开':'已取消');
+      await savePin(a);
+    }
+    PV.on=true;savePV();toast('隐私模式已打开：每次进入和离开都会锁上');
   }else{
     const v=await askPin('输入密码，关闭隐私模式',{cancel:true});hideLock();
     if(!v)return;
@@ -961,7 +964,6 @@ $('#pvOn').onchange=async e=>{
   }
   applyPrivacy();openPv();
 };
-$('#pvBlur').onchange=e=>{PV.blur=e.target.checked;savePV();applyPrivacy()};
 $('#pvChange').onclick=async()=>{
   const o=await askPin('输入现在的密码',{cancel:true});if(!o)return hideLock();
   if(!await checkPin(o)){hideLock();return toast('密码不对')}
@@ -970,7 +972,6 @@ $('#pvChange').onclick=async()=>{
   if(a!==b)return toast('两次输入的不一样，密码没有改');
   await savePin(a);toast('密码已修改');
 };
-$('#pvLock').onclick=()=>{$('#pv').hidden=true;lockNow()};
 
 /* ---- start screen wiring ---- */
 const inAD=$('#inAddDir'),inAZ=$('#inAddZip'),inF=$('#inFiles');
