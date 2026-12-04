@@ -17,7 +17,7 @@
    IDEA: a manga volume on a reading stand: paper start screen, ink-black stage
    PICTURE: an open manga spread drawn in line with the reading-direction arrow, then the reader itself
    COLOUR and TYPE: paper white, ink, one seal red #e0301e; system CJK sans, heavy title
-   LAYOUT: one centred column to start; full-bleed stage with floating top and bottom bars */
+   LAYOUT: a shelf of covers to start; full-bleed stage with floating top and bottom bars */
 :root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#141416);--ink:light-dark(#141414,#ecebe7);--mute:light-dark(#66655f,#9b9993);--line:light-dark(#d9d6cf,#35353b);--card:light-dark(#fff,#1c1c20);--red:#e0301e;--stage:#0d0d0e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -25,23 +25,40 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.start{max-width:760px;margin:0 auto;padding:calc(clamp(20px,5vw,56px) + env(safe-area-inset-top)) max(5vw,16px,env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom));text-align:center}
-.art{width:min(100%,520px);height:auto;display:block;margin:0 auto}
-h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:10px 0 12px;font-weight:900;letter-spacing:.02em;text-wrap:balance}
-.lead{color:var(--mute);max-width:32em;margin:0 auto 26px;text-wrap:pretty}
-.drop{border:2px dashed var(--line);border-radius:22px;padding:24px 16px;transition:border-color .2s,background .2s}
-.drop.over{border-color:var(--red);background:color-mix(in srgb,var(--red) 7%,transparent)}
-.btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
-.btn{min-height:50px;padding:0 24px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;font-weight:650;cursor:pointer}
+.start{max-width:1180px;margin:0 auto;padding:calc(clamp(18px,4vw,44px) + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(4vw,16px,env(safe-area-inset-left));min-height:100%;transition:background .2s}
+.start.over{background:color-mix(in srgb,var(--red) 6%,transparent)}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px;margin-bottom:26px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:900;letter-spacing:.02em}
+.sub{color:var(--mute);margin:6px 0 0;font-size:15px;text-wrap:pretty}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:48px;padding:0 20px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;font-weight:650;cursor:pointer;white-space:nowrap}
 .btn.pri{background:var(--ink);color:var(--bg)}
-.hint{font-size:14px;color:var(--mute);margin:14px 0 0}
-.sec{text-align:left;margin-top:34px}
-.sec h2{font-size:17px;margin:0 0 10px}
-.tips{margin:0;padding-left:1.3em;color:var(--mute);font-size:15px}.tips li{margin:4px 0}.tips b{color:var(--ink);font-weight:600}
-.recent{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.recent li{display:flex;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:15px}
-.recent .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.recent .pg{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
-.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.btn.danger{border-color:var(--red);color:var(--red)}
+.link{border:0;background:none;color:var(--mute);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px;padding:0 4px;font-size:15px}
+.empty{text-align:center;padding:8px 0 28px}
+.art{width:min(100%,440px);height:auto;display:block;margin:0 auto}
+.et{font-size:22px;font-weight:800;margin:8px 0 0}
+.shelf{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:30px 22px}
+.bk{position:relative}
+.cvb{position:relative;display:block;width:100%;aspect-ratio:2/3;padding:0;border:0;border-radius:4px 10px 10px 4px;overflow:hidden;background:var(--card);cursor:pointer;box-shadow:0 0 0 1px var(--line),0 14px 26px -16px rgba(0,0,0,.6)}
+.cvb img{width:100%;height:100%;object-fit:cover;display:block}
+.cvb::after{content:"";position:absolute;top:0;bottom:0;left:0;width:9px;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,0))}
+.cvb .ph{position:absolute;inset:0;display:grid;place-items:center;padding:16px;font-weight:800;font-size:18px;line-height:1.3;text-align:center;color:var(--ink);overflow-wrap:anywhere}
+.pbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(0,0,0,.35)}.pbar i{display:block;height:100%;background:var(--red)}
+.done-tag{position:absolute;left:8px;bottom:12px;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.more{position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.bk h3{font-size:15px;line-height:1.35;margin:10px 0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.bk p{margin:0;font-size:13px;color:var(--mute)}
+.sec{margin-top:40px;border-top:1px solid var(--line);padding-top:14px}
+.sec summary{font-weight:650;cursor:pointer;min-height:40px;display:flex;align-items:center}
+.tips{margin:6px 0 0;padding-left:1.3em;color:var(--mute);font-size:15px;max-width:46em}.tips li{margin:6px 0}.tips b{color:var(--ink);font-weight:600}
+.store{font-size:13px;color:var(--mute);margin:18px 0 0}
+.quick{margin:4px 0 0}.quick .link{padding:0}
+#bm{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.45)}#bm[hidden]{display:none}
+.bmbox{width:min(400px,100%);background:var(--bg);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.bmh{display:flex;gap:14px;align-items:center;margin-bottom:6px}.bmh b{font-size:18px;overflow-wrap:anywhere}.bmh p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.bmc{flex:none;width:64px;aspect-ratio:2/3;border-radius:3px 6px 6px 3px;overflow:hidden;background:var(--card);box-shadow:0 0 0 1px var(--line)}.bmc img{width:100%;height:100%;object-fit:cover;display:block}
+@media (max-width:600px){.shelf{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:24px 14px}.head .btns{width:100%}.head .btn{flex:1}}
 #reader{position:fixed;inset:0;background:var(--stage);color:#eee;display:none;overflow:hidden;z-index:5}
 #reader.on{display:block}
 #stage{position:absolute;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
@@ -121,48 +138,60 @@ h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:10px 0 12px;font-weigh
 </svg>
 
 <main class="start" id="start">
-  <svg class="art" viewBox="0 0 520 250" role="img" aria-label="一本打开的漫画">
-    <ellipse cx="260" cy="232" rx="230" ry="12" fill="currentColor" opacity=".08"/>
-    <path d="M40 40 Q150 22 258 44 V226 Q150 206 40 222Z" fill="var(--card)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M480 40 Q370 22 262 44 V226 Q370 206 480 222Z" fill="var(--card)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
-    <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">
-      <path d="M62 54 L238 66 V128 L62 124Z"/><path d="M62 136 L138 138 V206 L62 204Z"/><path d="M150 138 L238 140 V210 L150 208Z"/>
-      <path d="M282 66 L458 54 V112 L282 120Z"/><path d="M282 132 L360 128 V208 L282 210Z"/><path d="M372 127 L458 122 V202 L372 206Z"/>
-    </g>
-    <path d="M90 108 q14-34 44-30 q24 4 22 26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
-    <ellipse cx="330" cy="90" rx="30" ry="17" fill="var(--card)" stroke="currentColor" stroke-width="2.4"/>
-    <path d="M318 105 l-8 12 l18-9" fill="var(--card)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
-    <g stroke="currentColor" stroke-width="2" opacity=".55"><path d="M300 150 l40 40M312 150 l30 30M392 140 l52 52"/></g>
-    <circle cx="410" cy="88" r="15" fill="var(--red)"/>
-    <path d="M440 18 H330" stroke="var(--red)" stroke-width="4" stroke-linecap="round"/><path d="M342 8 L328 18 L342 28" fill="none" stroke="var(--red)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>
-  <h1>漫画阅读器</h1>
-  <p class="lead">打开 iPad 上的图片文件夹、相册照片或 ZIP / CBZ 压缩包，像翻书一样看。选一整本书的文件夹，里面的小文件夹会自动变成章节。图片只在本机读取，不会上传。</p>
-  <div class="drop" id="drop">
-    <div class="btns">
-      <button class="btn pri" id="pickFiles" type="button">选择图片或压缩包</button>
-      <button class="btn" id="pickDir" type="button">选择文件夹</button>
+  <div class="head">
+    <div>
+      <h1>书架</h1>
+      <p class="sub">加入一个文件夹就是一本书，里面的小文件夹是章节，点封面直接看。</p>
     </div>
-    <p class="hint">也可以把文件或文件夹拖到这里。</p>
-    <input type="file" id="inFiles" multiple accept="image/*,.heic,.heif,.webp,.avif,.zip,.cbz,application/zip" hidden>
-    <input type="file" id="inDir" webkitdirectory multiple hidden>
+    <div class="btns">
+      <button class="btn pri" id="addDir" type="button">＋ 加入文件夹</button>
+      <button class="btn" id="addZip" type="button">＋ 加入压缩包</button>
+    </div>
   </div>
-  <section class="sec">
-    <h2>在 iPad 上怎么选</h2>
+  <div class="empty" id="empty" hidden>
+    <svg class="art" viewBox="0 0 520 250" role="img" aria-label="一本打开的漫画">
+      <ellipse cx="260" cy="232" rx="230" ry="12" fill="currentColor" opacity=".08"/>
+      <path d="M40 40 Q150 22 258 44 V226 Q150 206 40 222Z" fill="var(--card)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M480 40 Q370 22 262 44 V226 Q370 206 480 222Z" fill="var(--card)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+      <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">
+        <path d="M62 54 L238 66 V128 L62 124Z"/><path d="M62 136 L138 138 V206 L62 204Z"/><path d="M150 138 L238 140 V210 L150 208Z"/>
+        <path d="M282 66 L458 54 V112 L282 120Z"/><path d="M282 132 L360 128 V208 L282 210Z"/><path d="M372 127 L458 122 V202 L372 206Z"/>
+      </g>
+      <path d="M90 108 q14-34 44-30 q24 4 22 26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="330" cy="90" rx="30" ry="17" fill="var(--card)" stroke="currentColor" stroke-width="2.4"/>
+      <path d="M318 105 l-8 12 l18-9" fill="var(--card)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+      <g stroke="currentColor" stroke-width="2" opacity=".55"><path d="M300 150 l40 40M312 150 l30 30M392 140 l52 52"/></g>
+      <circle cx="410" cy="88" r="15" fill="var(--red)"/>
+      <path d="M440 18 H330" stroke="var(--red)" stroke-width="4" stroke-linecap="round"/><path d="M342 8 L328 18 L342 28" fill="none" stroke="var(--red)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <p class="et">书架还是空的</p>
+    <p class="sub">点右上角“加入文件夹”，选一本漫画的大文件夹。也可以把文件夹直接拖到这个页面上。</p>
+  </div>
+  <ul class="shelf" id="shelf"></ul>
+  <details class="sec" id="help">
+    <summary>怎么加入书</summary>
     <ol class="tips">
-      <li><b>整本书：</b>点<b>选择文件夹</b>，选中这本书的大文件夹。里面每个小文件夹就是一章，按名字排序（第2话在第10话前面）。</li>
-      <li>看不到<b>选择文件夹</b>按钮（iPadOS 18.4 以前）：在“文件”里长按书的文件夹，点<b>压缩</b>，再用<b>选择图片或压缩包</b>选这个 zip，章节照样能识别。</li>
-      <li><b>单话：</b>点<b>选择图片或压缩包</b>，再点<b>选取文件</b>，进入文件夹后点右上角<b>选择</b>、左上角<b>全选</b>，最后点<b>打开</b>。</li>
-      <li>照片在相册里的话，选<b>照片图库</b>，可以一次多选。</li>
-      <li>页面按文件名排序（2 排在 10 前面）。顺序不对时，在设置里换成<b>按选择顺序</b>。</li>
+      <li>点<b>加入文件夹</b>，选一本书的大文件夹。每个小文件夹是一章，按名字排序（第2话在第10话前面），第一张图当封面。</li>
+      <li>看不到<b>加入文件夹</b>按钮（iPadOS 18.4 以前）：在“文件”里长按书的文件夹，点<b>压缩</b>，再点<b>加入压缩包</b>选这个 zip。</li>
+      <li>加入时会把图片复制一份存进这个 App。以后点封面就能直接看，原文件夹移动或删掉也不影响，代价是多占一份 iPad 空间。不看的书点封面右上角的 <b>⋯</b> 删掉。</li>
+      <li>Safari 里的书架和主屏幕图标打开的书架是分开的，建议都从主屏幕图标打开再加入书。</li>
     </ol>
-  </section>
-  <section class="sec" id="recentSec" hidden>
-    <h2>最近阅读</h2>
-    <ul class="recent" id="recent"></ul>
-    <p class="note">重新选择同一组图片或同一个压缩包，会自动从上次读到的地方继续。</p>
-  </section>
+  </details>
+  <p class="store" id="store"></p>
+  <p class="quick"><button class="link" id="quick" type="button">不加入书架，临时看一下</button></p>
+  <input type="file" id="inAddDir" webkitdirectory multiple hidden>
+  <input type="file" id="inAddZip" multiple accept=".zip,.cbz,application/zip" hidden>
+  <input type="file" id="inFiles" multiple accept="image/*,.heic,.heif,.webp,.avif,.zip,.cbz,application/zip" hidden>
 </main>
+<div id="bm" hidden>
+  <div class="bmbox" role="dialog" aria-label="这本书">
+    <div class="bmh"><div class="bmc" id="bmC"></div><div><b id="bmT"></b><p id="bmI"></p></div></div>
+    <button class="btn pri" id="bmOpen" type="button">继续阅读</button>
+    <button class="btn" id="bmStart" type="button">从头开始读</button>
+    <button class="btn danger" id="bmDel" type="button">删除这本书</button>
+    <button class="link" id="bmCancel" type="button">取消</button>
+  </div>
+</div>
 
 <div id="reader" aria-label="阅读器">
   <div id="stage"><div id="spread"></div></div>
@@ -264,9 +293,9 @@ async function zipEntry(file,z){
 }
 
 /* ---- opening: every folder (or zip) that holds images becomes a chapter ---- */
-async function openFiles(list){
+async function parseFiles(list){
   const files=[...list].filter(f=>!f.name.startsWith('.'));
-  if(!files.length)return;
+  if(!files.length)return null;
   busy(true,`正在读取 ${files.length} 个文件…`);
   const items=[];
   try{
@@ -275,14 +304,18 @@ async function openFiles(list){
       if(ARC.test(f.name))(await readZip(f)).forEach(e=>items.push({path:path+'/'+e.path,ord:items.length,get:e.get}));
       else if(IMG.test(f.name)||f.type.startsWith('image/'))items.push({path,ord:items.length,get:async()=>f});
     }
-  }catch(err){busy(false);toast(err.message||'读取失败');return}
+  }catch(err){busy(false);toast(err.message||'读取失败');return null}
   busy(false);
-  if(!items.length){toast('没有找到图片。支持 JPG、PNG、WebP、HEIC、GIF 和 ZIP / CBZ');return}
+  if(!items.length){toast('没有找到图片。支持 JPG、PNG、WebP、HEIC、GIF 和 ZIP / CBZ');return null}
   const withDir=files.find(f=>(f._path||f.webkitRelativePath||'').includes('/'));
   const name=withDir?(withDir._path||withDir.webkitRelativePath).split('/')[0]:files.length===1?files[0].name.replace(/\.[^.]+$/,''):`${files[0].name.replace(/\.[^.]+$/,'')} 等 ${files.length} 个文件`;
+  return{name,items};
+}
+async function openFiles(list){const p=await parseFiles(list);if(p)startBook(p.name,p.items,p.name+'|'+p.items.length,null)}
+function startBook(name,items,id,shelfRec){
   closeBook(true);
-  book={name,items,pages:[],chapters:[],urls:new Map(),pending:new Map(),id:name+'|'+items.length};
-  const rec=store.get('cr:recent',[]).find(r=>r.id===book.id);
+  book={name,items,pages:[],chapters:[],urls:new Map(),pending:new Map(),id,shelf:shelfRec?shelfRec.id:null};
+  const rec=shelfRec?shelfRec.prog:store.get('cr:recent',[]).find(r=>r.id===id);
   book.done=new Set(rec?.done||[]);
   sortPages();
   cur=rec&&rec.page>0&&rec.page<items.length?rec.page:0;
@@ -294,20 +327,24 @@ async function openFiles(list){
   showHud(true);
 }
 function sortPages(){
-  const keep=book.pages[cur]?.path,arr=[...book.items];
+  const keep=book.pages[cur]?.path,L=layout(book.items,book.name);
+  book.pages=L.pages;book.chapters=L.chapters;
+  for(const u of book.urls.values())URL.revokeObjectURL(u);
+  book.urls.clear();book.pending.clear();sc=-1;
+  if(keep)cur=Math.max(0,book.pages.findIndex(p=>p.path===keep));
+}
+function layout(items,bookName){
+  const arr=[...items];
   if(S.sort==='pick'){const first=new Map();for(const it of arr){const d=dirOf(it.path);if(!first.has(d))first.set(d,it.ord)}arr.sort((a,b)=>first.get(dirOf(a.path))-first.get(dirOf(b.path))||a.ord-b.ord)}
   else arr.sort((a,b)=>coll.compare(dirOf(a.path),dirOf(b.path))||coll.compare(baseOf(a.path),baseOf(b.path))||a.ord-b.ord);
-  book.pages=arr;
   const runs=[];arr.forEach((p,i)=>{const d=dirOf(p.path);if(!runs.length||runs[runs.length-1].d!==d)runs.push({d,start:i})});
   runs.forEach((r,k)=>r.end=(k+1<runs.length?runs[k+1].start:arr.length)-1);
   const segs=runs.map(r=>r.d?r.d.split('/'):[]);let common=0;
   if(segs.length>1)while(segs.every(s=>s.length>common&&s[common]===segs[0][common]))common++;else common=segs[0].length;
-  book.chapters=runs.map((r,k)=>({start:r.start,end:r.end,name:segs[k].slice(common).map(s=>s.replace(ARC,'')).join(' / ')||(segs.length>1?'未分章的图片':book.name)}));
+  const chapters=runs.map((r,k)=>({start:r.start,end:r.end,name:segs[k].slice(common).map(s=>s.replace(ARC,'')).join(' / ')||(segs.length>1?'未分章的图片':bookName)}));
   // loose images at the book's top level (a cover, a credits page) open the first chapter instead of standing alone
-  if(book.chapters.length>1&&segs[0].length<=common){book.chapters[1].start=book.chapters[0].start;book.chapters.shift()}
-  for(const u of book.urls.values())URL.revokeObjectURL(u);
-  book.urls.clear();book.pending.clear();sc=-1;
-  if(keep)cur=Math.max(0,book.pages.findIndex(p=>p.path===keep));
+  if(chapters.length>1&&segs[0].length<=common){chapters[1].start=chapters[0].start;chapters.shift()}
+  return{pages:arr,chapters};
 }
 function url(i){
   const b=book;if(b.urls.has(i))return Promise.resolve(b.urls.get(i));
@@ -321,7 +358,7 @@ function closeBook(silent){
   if(book)for(const u of book.urls.values())URL.revokeObjectURL(u);
   book=null;sc=-1;io?.disconnect();spread.replaceChildren();strip.replaceChildren();
   $('#panel').classList.remove('on');
-  if(!silent){reader.classList.remove('on');document.body.style.overflow='';const d=document;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d)?.catch?.(()=>{});renderRecent()}
+  if(!silent){reader.classList.remove('on');document.body.style.overflow='';const d=document;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d)?.catch?.(()=>{});setTimeout(renderShelf,450)}
 }
 
 /* ---- chapters and spreads ---- */
@@ -484,8 +521,10 @@ function updateHud(){
 }
 function save(){
   clearTimeout(saveT);const b=book,page=cur;
-  saveT=setTimeout(()=>{if(!b)return;const c=b.chapters[chOf(page)],list=store.get('cr:recent',[]).filter(r=>r.id!==b.id);
-    list.unshift({id:b.id,name:b.name,page,n:b.pages.length,ch:b.chapters.length>1?c.name:'',chPage:page-c.start+1,done:[...b.done],t:Date.now()});store.set('cr:recent',list.slice(0,8))},400);
+  saveT=setTimeout(()=>{if(!b)return;const ci=chOf(page),c=b.chapters[ci],last=ci===b.chapters.length-1&&b.done.has(c.name);
+    const prog={id:b.id,name:b.name,page,n:b.pages.length,ch:b.chapters.length>1?c.name:'',chPage:page-c.start+1,pct:last?100:Math.round(page/b.pages.length*100),done:[...b.done],t:Date.now()};
+    if(b.shelf){getBook(b.shelf).then(r=>{if(r){r.prog=prog;r.last=prog.t;return putBook(r)}}).catch(()=>{});return}
+    const list=store.get('cr:recent',[]).filter(r=>r.id!==b.id);list.unshift(prog);store.set('cr:recent',list.slice(0,8))},400);
 }
 slider.addEventListener('input',()=>{$('#count').textContent=`${slider.value} / ${slider.max}`});
 slider.addEventListener('change',()=>go(CH().start+(+slider.value)-1));
@@ -600,26 +639,127 @@ $('#cover').onchange=e=>{S.cover=e.target.checked;saveSet();if(book&&S.mode!=='s
 $('#sec').oninput=e=>{S.sec=+e.target.value;$('#secV').textContent=S.sec+' 秒';saveSet();if(playing&&S.mode!=='scroll')restartTimer()};
 $('#speed').oninput=e=>{S.speed=+e.target.value;$('#spdV').textContent=S.speed+' 像素/秒';saveSet()};
 
-/* ---- start screen ---- */
-function renderRecent(){
-  const list=store.get('cr:recent',[]);$('#recentSec').hidden=!list.length;
-  $('#recent').replaceChildren(...list.map(r=>{
-    const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span'),d=new Date(r.t);
-    a.className='nm';a.textContent=r.name;b.className='pg';
-    b.textContent=(r.ch?`${r.ch} 第 ${r.chPage} 页`:`第 ${r.page+1} / ${r.n} 页`)+` · ${d.getMonth()+1}月${d.getDate()}日`;
-    li.append(a,b);return li}));
+/* ---- shelf: each book is copied into this app (IndexedDB), since a web page on iPad cannot keep a link to a folder ---- */
+const rq=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+let dbP=null;
+function db(){return dbP||(dbP=new Promise((res,rej)=>{const r=indexedDB.open('comic-shelf',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('books',{keyPath:'id'});d.createObjectStore('pages',{keyPath:['b','i']})};r.onsuccess=()=>res(r.result);r.onerror=()=>{dbP=null;rej(r.error)}}))}
+async function tx(stores,mode,fn){const d=await db();return new Promise((res,rej)=>{const t=d.transaction(stores,mode);let out;try{out=fn(t)}catch(e){rej(e);return}t.oncomplete=()=>Promise.resolve(out).then(res,rej);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('写入被中止'))})}
+const getBooks=()=>tx(['books'],'readonly',t=>rq(t.objectStore('books').getAll()));
+const getBook=id=>tx(['books'],'readonly',t=>rq(t.objectStore('books').get(id)));
+const putBook=rec=>tx(['books'],'readwrite',t=>{t.objectStore('books').put(rec)});
+const putPages=rows=>tx(['pages'],'readwrite',t=>{const s=t.objectStore('pages');for(const r of rows)s.put(r)});
+const delBook=id=>tx(['books','pages'],'readwrite',t=>{t.objectStore('books').delete(id);t.objectStore('pages').delete(IDBKeyRange.bound([id,0],[id,Infinity]))});
+const getPage=(id,i)=>tx(['pages'],'readonly',t=>rq(t.objectStore('pages').get([id,i]))).then(r=>{if(!r)throw new Error('这一页的图片不见了，可以删掉这本书再重新加入');return r.blob});
+const newId=()=>crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
+const fmt=b=>b>=1e9?(b/1e9).toFixed(1)+' GB':b>=1e8?Math.round(b/1e6)+' MB':(b/1e6).toFixed(1)+' MB';
+const day=t=>{const d=new Date(t);return`${d.getMonth()+1}月${d.getDate()}日`};
+
+async function makeCover(blob){
+  if(!blob)return null;const u=URL.createObjectURL(blob);
+  try{const im=new Image();await Promise.race([new Promise((r,j)=>{im.onload=r;im.onerror=j;im.src=u}),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),8000))]);const W=360,H=Math.min(720,Math.round(W*im.naturalHeight/im.naturalWidth));
+    const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(im,0,0,W,H);
+    return await new Promise(r=>c.toBlob(r,'image/jpeg',.82))}
+  catch{return null}finally{URL.revokeObjectURL(u)}
 }
-const inF=$('#inFiles'),inD=$('#inDir');
-$('#pickFiles').onclick=()=>inF.click();
-if(!('webkitdirectory' in inD))$('#pickDir').hidden=true;else $('#pickDir').onclick=()=>inD.click();
-for(const inp of [inF,inD])inp.onchange=()=>{const f=[...inp.files];inp.value='';if(!f.length&&inp===inD)toast('这个文件夹里没有读到文件，试试把文件夹压缩成 zip 再选');openFiles(f)};
-const drop=$('#drop');
-['dragenter','dragover'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
-['dragleave','drop'].forEach(t=>document.addEventListener(t,e=>{if(t==='dragleave'&&e.relatedTarget)return;drop.classList.remove('over')}));
+async function addToShelf(list){
+  const p=await parseFiles(list);if(!p)return;
+  let books=[];try{books=await getBooks()}catch{return toast('这个浏览器不能保存书架（可能开着无痕浏览），只能临时看')}
+  if(books.some(b=>b.name===p.name&&b.n===p.items.length))return toast(`「${p.name}」已经在书架上了`);
+  navigator.storage?.persist?.().catch(()=>{});
+  const L=layout(p.items,p.name),id=newId(),total=L.pages.length,STEP=12;let size=0,first=null;
+  busy(true,`正在加入书架 0 / ${total}`);
+  try{
+    for(let s=0;s<total;s+=STEP){
+      const part=L.pages.slice(s,s+STEP),blobs=await Promise.all(part.map(x=>x.get()));
+      if(!first)first=blobs[0];for(const b of blobs)size+=b.size;
+      await putPages(blobs.map((blob,k)=>({b:id,i:s+k,blob})));
+      busy(true,`正在加入书架 ${Math.min(s+STEP,total)} / ${total}`);
+    }
+    await putBook({id,name:p.name,n:total,ch:L.chapters.length,size,added:Date.now(),last:0,cover:await makeCover(first),pages:L.pages.map(x=>x.path),prog:null});
+    busy(false);toast(`已加入书架：${p.name}`);renderShelf();
+  }catch(e){
+    busy(false);await delBook(id).catch(()=>{});
+    toast(e?.name==='QuotaExceededError'?'iPad 给这个 App 的空间不够了，删掉几本书再试':`没加进去：${e?.message||e}`);
+  }
+}
+async function openShelf(id,fromStart){
+  let rec;try{rec=await getBook(id)}catch{}
+  if(!rec)return toast('找不到这本书了');
+  if(fromStart&&rec.prog)rec.prog={...rec.prog,page:0};
+  startBook(rec.name,rec.pages.map((path,i)=>({path,ord:i,get:()=>getPage(id,i)})),'shelf:'+id,rec);
+}
+let coverUrls=[],menuBook=null,delArm=false;
+function coverEl(bk){
+  if(bk.cover){const im=new Image();const u=URL.createObjectURL(bk.cover);coverUrls.push(u);im.src=u;im.alt='';return im}
+  const d=document.createElement('div');d.className='ph';d.textContent=bk.name;return d;
+}
+function progText(bk){
+  const p=bk.prog,size=bk.ch>1?`${bk.ch} 章`:`${bk.n} 页`;
+  if(!p)return`未读 · ${size}`;
+  if(p.pct>=100)return`已读完 · ${size}`;
+  return(p.ch?`读到 ${p.ch}`:`读到第 ${p.page+1} 页`)+` · ${p.pct}%`;
+}
+async function renderShelf(){
+  let books=[];
+  try{books=await getBooks()}catch{$('#store').textContent='这个浏览器不能保存书架（可能开着无痕浏览），只能临时看。'}
+  coverUrls.forEach(u=>URL.revokeObjectURL(u));coverUrls=[];
+  books.sort((a,b)=>(b.last||b.added)-(a.last||a.added));
+  $('#empty').hidden=books.length>0;$('#help').open=!books.length;
+  $('#shelf').replaceChildren(...books.map(bk=>{
+    const li=document.createElement('li');li.className='bk';
+    const cv=document.createElement('button');cv.type='button';cv.className='cvb';cv.setAttribute('aria-label',`打开 ${bk.name}`);cv.append(coverEl(bk));
+    if(bk.prog&&bk.prog.pct>0&&bk.prog.pct<100){const pb=document.createElement('div');pb.className='pbar';const i=document.createElement('i');i.style.width=bk.prog.pct+'%';pb.append(i);cv.append(pb)}
+    if(bk.prog?.pct>=100){const t=document.createElement('span');t.className='done-tag';t.textContent='读完';cv.append(t)}
+    cv.onclick=()=>openShelf(bk.id);
+    const more=document.createElement('button');more.type='button';more.className='more';more.textContent='⋯';more.setAttribute('aria-label',`${bk.name} 的选项`);more.onclick=()=>openMenu(bk);
+    const h=document.createElement('h3');h.textContent=bk.name;
+    const m=document.createElement('p');m.textContent=progText(bk);
+    li.append(cv,more,h,m);return li}));
+  if(!books.length){$('#store').textContent='';return}
+  navigator.storage?.persist?.().catch(()=>{});
+  const used=books.reduce((s,b)=>s+(b.size||0),0);let line=`书架共 ${books.length} 本，占用 ${fmt(used)}`;
+  try{const e=await navigator.storage?.estimate?.();if(e&&e.quota)line+=`，还可以再放约 ${fmt(Math.max(0,e.quota-e.usage))}`}catch{}
+  $('#store').textContent=line+'。';
+}
+function openMenu(bk){
+  menuBook=bk;delArm=false;
+  const c=$('#bmC');c.replaceChildren(coverEl(bk));
+  $('#bmT').textContent=bk.name;
+  $('#bmI').textContent=`${bk.ch>1?bk.ch+' 章 · ':''}${bk.n} 页 · ${fmt(bk.size||0)} · ${day(bk.added)}加入`;
+  $('#bmOpen').textContent=bk.prog?(bk.prog.pct>=100?'再看一遍':'继续阅读'):'开始阅读';
+  $('#bmStart').hidden=!bk.prog||bk.prog.pct>=100;
+  $('#bmDel').textContent='删除这本书';
+  $('#bm').hidden=false;$('#bmOpen').focus();
+}
+function closeMenu(){$('#bm').hidden=true;menuBook=null}
+$('#bmCancel').onclick=closeMenu;
+$('#bm').addEventListener('click',e=>{if(e.target.id==='bm')closeMenu()});
+$('#bmOpen').onclick=()=>{const b=menuBook;closeMenu();openShelf(b.id,b.prog?.pct>=100)};
+$('#bmStart').onclick=()=>{const b=menuBook;closeMenu();openShelf(b.id,true)};
+$('#bmDel').onclick=async()=>{
+  if(!delArm){delArm=true;$('#bmDel').textContent='确定删除？再点一次（删了不能恢复）';return}
+  const b=menuBook;closeMenu();
+  try{await delBook(b.id);toast(`已删除「${b.name}」，原来的文件夹不受影响`)}catch{toast('删除失败')}
+  renderShelf();
+};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#bm').hidden)closeMenu()});
+
+/* ---- start screen wiring ---- */
+const inAD=$('#inAddDir'),inAZ=$('#inAddZip'),inF=$('#inFiles');
+if(!('webkitdirectory' in inAD)){$('#addDir').hidden=true;$('#addZip').classList.add('pri')}
+$('#addDir').onclick=()=>inAD.click();
+$('#addZip').onclick=()=>inAZ.click();
+$('#quick').onclick=()=>inF.click();
+inAD.onchange=()=>{const f=[...inAD.files];inAD.value='';if(!f.length)return toast('这个文件夹里没有读到文件，试试把文件夹压缩成 zip，再点“加入压缩包”');addToShelf(f)};
+inAZ.onchange=()=>{const f=[...inAZ.files];inAZ.value='';addToShelf(f)};
+inF.onchange=()=>{const f=[...inF.files];inF.value='';openFiles(f)};
+const startEl=$('#start');
+['dragenter','dragover'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();if(!book)startEl.classList.add('over')}));
+['dragleave','drop'].forEach(t=>document.addEventListener(t,e=>{if(t==='dragleave'&&e.relatedTarget)return;startEl.classList.remove('over')}));
 document.addEventListener('drop',async e=>{
-  e.preventDefault();
+  e.preventDefault();if(book)return;
   const ens=[...(e.dataTransfer.items||[])].map(i=>i.webkitGetAsEntry?.()).filter(Boolean);
-  if(!ens.length)return openFiles(e.dataTransfer.files);
+  if(!ens.length)return addToShelf(e.dataTransfer.files);
   const out=[];
   const walk=async(en,path)=>{
     if(en.isFile){const f=await new Promise((r,j)=>en.file(r,j));f._path=path+f.name;out.push(f)}
@@ -627,10 +767,10 @@ document.addEventListener('drop',async e=>{
   };
   busy(true,'正在读取…');
   try{for(const en of ens)await walk(en,'')}catch{}
-  busy(false);openFiles(out);
+  busy(false);addToShelf(out);
 });
-renderSettings();renderRecent();
-window.comicReader={open:openFiles};
+renderSettings();renderShelf();
+window.comicReader={open:openFiles,add:addToShelf};
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
