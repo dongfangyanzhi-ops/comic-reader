@@ -58,7 +58,34 @@ h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:10px 0 12px;font-weigh
 .hud-off .bot{transform:translateY(100%);opacity:0;pointer-events:none}
 .ib{width:44px;height:44px;flex:none;border:0;border-radius:12px;background:transparent;color:#eee;display:grid;place-items:center;cursor:pointer}
 .ib:hover{background:rgba(255,255,255,.09)}.ib svg{width:24px;height:24px}
-#title{flex:1;text-align:center;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#title{flex:1;height:44px;display:flex;justify-content:center;align-items:center;gap:6px;padding:0 10px;border:0;border-radius:12px;background:transparent;color:#eee;font-weight:600;white-space:nowrap;overflow:hidden;cursor:pointer}
+#title:disabled{cursor:default;color:#eee}#title:not(:disabled):hover{background:rgba(255,255,255,.08)}
+#title .tb{color:#9a9a9a;font-weight:500;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;max-width:45%}
+#title .tc{overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}#title .cv{flex:none;width:14px;height:14px;opacity:.75}
+#tocBtn{height:40px;padding:0 14px 0 10px;border-radius:999px;border:1px solid #4a4a50;background:transparent;color:#eee;display:flex;align-items:center;gap:6px;cursor:pointer;flex:none;font-size:14px}#tocBtn svg{width:18px;height:18px}
+#toc{position:absolute;inset:0;z-index:4;background:rgba(0,0,0,.5);display:none}#toc.on{display:block}
+.sheet{position:absolute;left:0;top:0;bottom:0;width:min(400px,88%);background:#18181b;border-right:1px solid #2e2e34;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);box-shadow:20px 0 60px rgba(0,0,0,.45)}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 8px 18px;border-bottom:1px solid #2a2a30}
+.sh b{font-size:17px}.sh small{display:block;color:#8d8d8d;font-weight:400;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tocList{flex:1;overflow:auto;padding:6px 0 calc(16px + env(safe-area-inset-bottom))}
+.tci{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;min-height:52px;padding:6px 16px 6px 8px;border:0;background:transparent;color:#e8e8e8;text-align:left;font-size:15px;cursor:pointer}
+.tci:hover{background:rgba(255,255,255,.05)}.tci .tx{color:#707070;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+.tci .tn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tci .tm{color:#8b8b8b;font-size:13px;white-space:nowrap}
+.tci.read .tn{color:#8f8f8f}.tci.cur{background:rgba(224,48,30,.18)}.tci.cur .tx{color:var(--red);font-weight:700}
+#end{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:24px;background:rgba(8,8,9,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}#end[hidden]{display:none}
+.endbox{width:min(420px,100%);text-align:center}
+.endk{color:var(--red);font-weight:700;font-size:14px;letter-spacing:.04em}
+.endt{font-size:clamp(24px,4vw,34px);font-weight:800;line-height:1.15;margin:6px 0 8px;overflow-wrap:anywhere;color:#f2f2f2}
+.endn{color:#a9a9a9;margin:0 0 22px;overflow-wrap:anywhere}
+.endb{display:flex;flex-direction:column;gap:10px}
+.eb{min-height:52px;padding:0 20px;border-radius:999px;border:1px solid #4a4a50;background:transparent;color:#eee;font-weight:650;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.eb.pri{background:#f2f2f2;color:#111;border-color:#f2f2f2}.eb svg{width:18px;height:18px}
+.endl{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:12px}
+.endl button,#endCd button{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:#bdbdbd;font-size:15px;cursor:pointer}
+.endl button:hover{background:rgba(255,255,255,.07)}
+#endCd{margin-top:14px;color:#ddd;font-size:15px}#endCd b{color:var(--red);font-variant-numeric:tabular-nums}#endCd button{text-decoration:underline;min-height:36px}
+.stripEnd{padding:56px 20px calc(110px + env(safe-area-inset-bottom));text-align:center;color:#bbb}
+.stripEnd .endb{max-width:360px;margin:0 auto}
 #slider{flex:1;height:44px;accent-color:var(--red);margin:0 4px}
 #count{white-space:nowrap;font-size:14px;color:#bdbdbd;font-variant-numeric:tabular-nums;min-width:6.6em;text-align:center}
 #play{height:40px;padding:0 16px 0 12px;border-radius:999px;border:1px solid #4a4a50;background:transparent;color:#eee;display:flex;align-items:center;gap:6px;cursor:pointer;flex:none;font-size:14px}
@@ -77,7 +104,7 @@ h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:10px 0 12px;font-weigh
 #toast{position:fixed;left:50%;bottom:84px;z-index:10;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:rgba(20,20,22,.92);color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;max-width:calc(100% - 32px);text-align:center;transition:opacity .2s,transform .2s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-@media (max-width:600px){#count{min-width:0}#play span{display:none}#play{padding:0 11px}}
+@media (max-width:600px){#count{min-width:0}#play span,#tocBtn span{display:none}#play,#tocBtn{padding:0 11px}#title .tb{display:none}}
 </style>
 </head>
 <body>
@@ -89,6 +116,8 @@ h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:10px 0 12px;font-weigh
   <symbol id="i-r" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4.5" cy="6" r="1.4" fill="currentColor"/><circle cx="4.5" cy="12" r="1.4" fill="currentColor"/><circle cx="4.5" cy="18" r="1.4" fill="currentColor"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
 <main class="start" id="start">
@@ -108,7 +137,7 @@ h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:10px 0 12px;font-weigh
     <path d="M440 18 H330" stroke="var(--red)" stroke-width="4" stroke-linecap="round"/><path d="M342 8 L328 18 L342 28" fill="none" stroke="var(--red)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>
   <h1>漫画阅读器</h1>
-  <p class="lead">打开 iPad 上的图片文件夹、相册照片或 ZIP / CBZ 压缩包，像翻书一样看。支持从右往左翻页、双页、条漫和自动翻页。图片只在本机读取，不会上传。</p>
+  <p class="lead">打开 iPad 上的图片文件夹、相册照片或 ZIP / CBZ 压缩包，像翻书一样看。选一整本书的文件夹，里面的小文件夹会自动变成章节。图片只在本机读取，不会上传。</p>
   <div class="drop" id="drop">
     <div class="btns">
       <button class="btn pri" id="pickFiles" type="button">选择图片或压缩包</button>
@@ -121,8 +150,9 @@ h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:10px 0 12px;font-weigh
   <section class="sec">
     <h2>在 iPad 上怎么选</h2>
     <ol class="tips">
-      <li>点<b>选择图片或压缩包</b>，再点<b>选取文件</b>，进入放漫画的文件夹。</li>
-      <li>点右上角<b>选择</b>，再点左上角<b>全选</b>，最后点<b>打开</b>。</li>
+      <li><b>整本书：</b>点<b>选择文件夹</b>，选中这本书的大文件夹。里面每个小文件夹就是一章，按名字排序（第2话在第10话前面）。</li>
+      <li>看不到<b>选择文件夹</b>按钮（iPadOS 18.4 以前）：在“文件”里长按书的文件夹，点<b>压缩</b>，再用<b>选择图片或压缩包</b>选这个 zip，章节照样能识别。</li>
+      <li><b>单话：</b>点<b>选择图片或压缩包</b>，再点<b>选取文件</b>，进入文件夹后点右上角<b>选择</b>、左上角<b>全选</b>，最后点<b>打开</b>。</li>
       <li>照片在相册里的话，选<b>照片图库</b>，可以一次多选。</li>
       <li>页面按文件名排序（2 排在 10 前面）。顺序不对时，在设置里换成<b>按选择顺序</b>。</li>
     </ol>
@@ -139,7 +169,7 @@ h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:10px 0 12px;font-weigh
   <div id="strip"></div>
   <div class="bar top">
     <button class="ib" id="close" type="button" aria-label="关闭"><svg><use href="#i-x"/></svg></button>
-    <div id="title"></div>
+    <button id="title" type="button" aria-label="目录"><span class="tb" id="tBook"></span><span class="tc" id="tCh"></span><svg class="cv" id="tCv"><use href="#i-down"/></svg></button>
     <button class="ib" id="full" type="button" aria-label="全屏"><svg><use href="#i-full"/></svg></button>
     <button class="ib" id="gear" type="button" aria-label="设置" aria-expanded="false"><svg><use href="#i-gear"/></svg></button>
   </div>
@@ -148,7 +178,27 @@ h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:10px 0 12px;font-weigh
     <input type="range" id="slider" min="1" max="1" value="1" aria-label="页码">
     <button class="ib" id="right" type="button"><svg><use href="#i-r"/></svg></button>
     <div id="count">1 / 1</div>
+    <button id="tocBtn" type="button"><svg><use href="#i-list"/></svg><span>目录</span></button>
     <button id="play" type="button"><svg><use href="#i-play"/></svg><span>自动</span></button>
+  </div>
+  <div id="end" hidden role="dialog" aria-label="本章读完">
+    <div class="endbox">
+      <div class="endk" id="endK"></div>
+      <div class="endt" id="endT"></div>
+      <p class="endn" id="endN"></p>
+      <div class="endb">
+        <button class="eb pri" id="endNext" type="button"></button>
+        <button class="eb" id="endPlay" type="button"><svg><use href="#i-play"/></svg>续播下一章</button>
+      </div>
+      <div id="endCd" hidden><b id="endSec">5</b> 秒后自动续播下一章 <button id="endCancel" type="button">取消</button></div>
+      <div class="endl"><button id="endToc" type="button">目录</button><button id="endAgain" type="button">重看本章</button><button id="endStay" type="button">留在这一页</button></div>
+    </div>
+  </div>
+  <div id="toc" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-label="目录">
+      <div class="sh"><div style="min-width:0"><b id="tocHead">目录</b><small id="tocSub"></small></div><button class="ib" id="tocClose" type="button" aria-label="关闭目录"><svg><use href="#i-x"/></svg></button></div>
+      <div id="tocList"></div>
+    </div>
   </div>
   <div id="panel" role="dialog" aria-label="阅读设置">
     <div class="row"><div class="lab">版式</div><div class="seg" data-k="mode"></div></div>
@@ -174,9 +224,10 @@ const OPTS={mode:[['auto','自动'],['single','单页'],['double','双页'],['sc
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const S=Object.assign({mode:'auto',dir:'rtl',cover:true,sort:'name',width:'100',sec:6,speed:80},store.get('cr:set',{}));
 const reader=$('#reader'),stage=$('#stage'),spread=$('#spread'),strip=$('#strip'),slider=$('#slider');
-let book=null,cur=0,playing=false,timer=0,raf=0,io=null,seq=0,hudT=0,saveT=0,toastT=0,pin=-1,pinUntil=0;
+let book=null,cur=0,playing=false,timer=0,raf=0,io=null,seq=0,hudT=0,saveT=0,toastT=0,pin=-1,pinUntil=0,endOn=false,cdT=0,sc=-1,sp=null;
 const Z={s:1,tx:0,ty:0};
 const ext=n=>(n.split('.').pop()||'').toLowerCase();
+const dirOf=p=>{const k=p.lastIndexOf('/');return k<0?'':p.slice(0,k)},baseOf=p=>p.slice(p.lastIndexOf('/')+1);
 
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2400)}
 function busy(on,msg){$('#busy').classList.toggle('on',on);if(msg)$('#busyT').textContent=msg}
@@ -196,11 +247,11 @@ async function readZip(file){
     const z={flags:u16(cd,p+8),method:u16(cd,p+10),csize:u32(cd,p+20),lo:u32(cd,p+42)},nl=u16(cd,p+28);
     z.name=decodeName(new Uint8Array(cd.buffer,p+46,nl),z.flags&0x800);
     p+=46+nl+u16(cd,p+30)+u16(cd,p+32);
-    const base=z.name.split('/').pop();
+    const base=baseOf(z.name);
     if(z.name.endsWith('/')||!IMG.test(base)||base.startsWith('.')||z.name.includes('__MACOSX'))continue;
     out.push({path:z.name,get:()=>zipEntry(file,z)});
   }
-  return out.sort((a,b)=>coll.compare(a.path,b.path));
+  return out;
 }
 async function zipEntry(file,z){
   if(z.flags&1)throw new Error('压缩包有密码，读不了');
@@ -212,11 +263,11 @@ async function zipEntry(file,z){
   return new Blob([await new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob()],{type});
 }
 
-/* ---- opening ---- */
+/* ---- opening: every folder (or zip) that holds images becomes a chapter ---- */
 async function openFiles(list){
   const files=[...list].filter(f=>!f.name.startsWith('.'));
   if(!files.length)return;
-  busy(true,'正在读取…');
+  busy(true,`正在读取 ${files.length} 个文件…`);
   const items=[];
   try{
     for(const f of files){
@@ -230,22 +281,32 @@ async function openFiles(list){
   const withDir=files.find(f=>(f._path||f.webkitRelativePath||'').includes('/'));
   const name=withDir?(withDir._path||withDir.webkitRelativePath).split('/')[0]:files.length===1?files[0].name.replace(/\.[^.]+$/,''):`${files[0].name.replace(/\.[^.]+$/,'')} 等 ${files.length} 个文件`;
   closeBook(true);
-  book={name,items,pages:[],urls:new Map(),pending:new Map(),id:name+'|'+items.length};
-  sortPages();
+  book={name,items,pages:[],chapters:[],urls:new Map(),pending:new Map(),id:name+'|'+items.length};
   const rec=store.get('cr:recent',[]).find(r=>r.id===book.id);
+  book.done=new Set(rec?.done||[]);
+  sortPages();
   cur=rec&&rec.page>0&&rec.page<items.length?rec.page:0;
-  $('#title').textContent=name;
-  slider.max=items.length;
   reader.classList.add('on');document.body.style.overflow='hidden';
   applyMode();
-  if(cur)toast(`从上次读到的第 ${cur+1} 页继续`);
+  const nc=book.chapters.length;
+  if(cur)toast(`从上次读到的「${nc>1?CH().name+' ':''}第 ${cur-CH().start+1} 页」继续`);
+  else if(nc>1)toast(`识别到 ${nc} 个章节，点屏幕中间可以打开目录`);
   showHud(true);
 }
 function sortPages(){
-  const keep=book.pages[cur]?.path;
-  book.pages=[...book.items].sort(S.sort==='pick'?(a,b)=>a.ord-b.ord:(a,b)=>coll.compare(a.path,b.path)||a.ord-b.ord);
+  const keep=book.pages[cur]?.path,arr=[...book.items];
+  if(S.sort==='pick'){const first=new Map();for(const it of arr){const d=dirOf(it.path);if(!first.has(d))first.set(d,it.ord)}arr.sort((a,b)=>first.get(dirOf(a.path))-first.get(dirOf(b.path))||a.ord-b.ord)}
+  else arr.sort((a,b)=>coll.compare(dirOf(a.path),dirOf(b.path))||coll.compare(baseOf(a.path),baseOf(b.path))||a.ord-b.ord);
+  book.pages=arr;
+  const runs=[];arr.forEach((p,i)=>{const d=dirOf(p.path);if(!runs.length||runs[runs.length-1].d!==d)runs.push({d,start:i})});
+  runs.forEach((r,k)=>r.end=(k+1<runs.length?runs[k+1].start:arr.length)-1);
+  const segs=runs.map(r=>r.d?r.d.split('/'):[]);let common=0;
+  if(segs.length>1)while(segs.every(s=>s.length>common&&s[common]===segs[0][common]))common++;else common=segs[0].length;
+  book.chapters=runs.map((r,k)=>({start:r.start,end:r.end,name:segs[k].slice(common).map(s=>s.replace(ARC,'')).join(' / ')||(segs.length>1?'未分章的图片':book.name)}));
+  // loose images at the book's top level (a cover, a credits page) open the first chapter instead of standing alone
+  if(book.chapters.length>1&&segs[0].length<=common){book.chapters[1].start=book.chapters[0].start;book.chapters.shift()}
   for(const u of book.urls.values())URL.revokeObjectURL(u);
-  book.urls.clear();book.pending.clear();
+  book.urls.clear();book.pending.clear();sc=-1;
   if(keep)cur=Math.max(0,book.pages.findIndex(p=>p.path===keep));
 }
 function url(i){
@@ -254,28 +315,31 @@ function url(i){
   if(!p){p=b.pages[i].get().then(bl=>{const u=URL.createObjectURL(bl);if(book===b)b.urls.set(i,u);return u});b.pending.set(i,p);p.catch(()=>b.pending.delete(i))}
   return p;
 }
+function evict(lo,hi){for(const[i,u]of book.urls)if(i<lo||i>hi){URL.revokeObjectURL(u);book.urls.delete(i);book.pending.delete(i)}}
 function closeBook(silent){
-  setPlay(false);
+  setPlay(false);hideEnd();openToc(false);
   if(book)for(const u of book.urls.values())URL.revokeObjectURL(u);
-  book=null;io?.disconnect();spread.replaceChildren();strip.replaceChildren();
+  book=null;sc=-1;io?.disconnect();spread.replaceChildren();strip.replaceChildren();
   $('#panel').classList.remove('on');
   if(!silent){reader.classList.remove('on');document.body.style.overflow='';const d=document;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d)?.catch?.(()=>{});renderRecent()}
 }
 
-/* ---- layout ---- */
+/* ---- chapters and spreads ---- */
 const n=()=>book.pages.length;
+function chOf(i){const c=book.chapters;let lo=0,hi=c.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(c[m].start<=i)lo=m;else hi=m-1}return lo}
+const CH=()=>book.chapters[chOf(cur)];
 const isDouble=()=>S.mode==='double'||(S.mode==='auto'&&innerWidth>innerHeight);
 function spreadAt(i){
   if(!isDouble())return[i];
-  if(S.cover&&i===0)return[0];
-  const a=i-(((i-(S.cover?1:0))%2)+2)%2;
-  return a+1<n()?[a,a+1]:[a];
+  const c=book.chapters[chOf(i)],r=i-c.start;
+  if(S.cover&&r===0)return[i];
+  const a=i-(((r-(S.cover?1:0))%2)+2)%2;
+  return a+1<=c.end?[a,a+1]:[a];
 }
-function applyMode(){
-  setPlay(false);
-  const sc=S.mode==='scroll';
-  reader.classList.toggle('scroll',sc);
-  if(sc){spread.replaceChildren();buildStrip()}else{io?.disconnect();strip.replaceChildren();cur=spreadAt(cur)[0];renderPaged()}
+function applyMode(){setPlay(false);reader.classList.toggle('scroll',S.mode==='scroll');show()}
+function show(){
+  if(S.mode==='scroll'){spread.replaceChildren();if(sc!==chOf(cur))buildStrip();else scrollToPage(cur)}
+  else{io?.disconnect();strip.replaceChildren();sc=-1;cur=spreadAt(cur)[0];renderPaged()}
   updateHud();
 }
 async function renderPaged(){
@@ -293,68 +357,142 @@ async function renderPaged(){
   resetZoom();
   spread.dataset.n=s.length;spread.classList.toggle('rtl',S.dir==='rtl');
   spread.replaceChildren(...imgs);
-  updateHud();save();
-  const last=s[s.length-1];
-  for(let i=last+1;i<=Math.min(n()-1,last+3);i++)url(i).then(u=>{const im=new Image();im.src=u;im.decode().catch(()=>{})}).catch(()=>{});
+  updateHud();save();evict(cur-24,cur+24);
+  const last=s[s.length-1],stop=Math.min(n()-1,last+3);
+  for(let i=last+1;i<=stop;i++)url(i).then(u=>{const im=new Image();im.src=u;im.decode().catch(()=>{})}).catch(()=>{});
 }
 function buildStrip(){
   io?.disconnect();
+  const ci=chOf(cur),c=book.chapters[ci],nx=book.chapters[ci+1];sc=ci;evict(c.start,c.end);
   io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&!e.target.dataset.ok){const im=e.target;im.dataset.ok=1;url(+im.dataset.i).then(u=>im.src=u).catch(()=>{delete im.dataset.ok})}},{root:strip,rootMargin:'150% 0px'});
-  const frag=document.createDocumentFragment();
-  for(let i=0;i<n();i++){const im=new Image();im.src=PH;im.alt='';im.dataset.i=i;im.onload=onStripLoad;io.observe(im);frag.append(im)}
-  strip.replaceChildren(frag);
+  sp=document.createElement('div');
+  for(let i=c.start;i<=c.end;i++){const im=new Image();im.src=PH;im.alt='';im.dataset.i=i;im.onload=onStripLoad;io.observe(im);sp.append(im)}
+  const foot=document.createElement('div');foot.className='stripEnd';
+  const k=document.createElement('div');k.className='endk';k.textContent=nx?'本章完':(book.chapters.length>1?'全书完':'完');
+  const t=document.createElement('div');t.className='endt';t.textContent=book.chapters.length>1?c.name:book.name;
+  const bs=document.createElement('div');bs.className='endb';
+  const mk=(label,cls,fn)=>{const b=document.createElement('button');b.type='button';b.className='eb'+(cls?' '+cls:'');b.textContent=label;b.onclick=e=>{e.stopPropagation();fn()};bs.append(b)};
+  if(nx){mk(`下一章：${nx.name}`,'pri',()=>nextChapter(false));mk('续播下一章','',()=>nextChapter(true))}
+  else mk(book.chapters.length>1?'从第一章开始':'从头再看','pri',()=>{hideEnd();go(0)});
+  if(book.chapters.length>1)mk('目录','',()=>openToc(true));
+  foot.append(k,t,bs);foot.addEventListener('click',e=>e.stopPropagation());
+  strip.replaceChildren(sp,foot);
   strip.style.setProperty('--w',S.width+'%');
   requestAnimationFrame(()=>scrollToPage(cur));
 }
-function onStripLoad(){if(pin>=0&&performance.now()<pinUntil){const t=strip.children[pin];if(t)strip.scrollTop=t.offsetTop}}
-function scrollToPage(i){const im=strip.children[i];if(!im)return;cur=i;pin=i;pinUntil=performance.now()+2500;strip.scrollTop=im.offsetTop;updateHud()}
-function stripCurrent(){
-  const y=strip.scrollTop+strip.clientHeight*.3,c=strip.children;let lo=0,hi=c.length-1;
-  while(lo<hi){const m=(lo+hi+1)>>1;if(c[m].offsetTop<=y)lo=m;else hi=m-1}
-  return lo;
+function onStripLoad(){if(pin>=0&&performance.now()<pinUntil&&sp){const t=sp.children[pin-book.chapters[sc].start];if(t)strip.scrollTop=t.offsetTop}}
+function scrollToPage(i){
+  if(chOf(i)!==sc){cur=i;buildStrip();return}
+  const im=sp?.children[i-book.chapters[sc].start];if(!im)return;
+  cur=i;pin=i;pinUntil=performance.now()+2500;strip.scrollTop=im.offsetTop;updateHud();save();
 }
+function stripCurrent(){
+  const y=strip.scrollTop+strip.clientHeight*.3,c=sp.children;let lo=0,hi=c.length-1;
+  while(lo<hi){const m=(lo+hi+1)>>1;if(c[m].offsetTop<=y)lo=m;else hi=m-1}
+  return book.chapters[sc].start+lo;
+}
+const atBottom=()=>strip.scrollTop+strip.clientHeight>=strip.scrollHeight-4;
 let scrollRaf=0;
-strip.addEventListener('scroll',()=>{if(scrollRaf)return;scrollRaf=requestAnimationFrame(()=>{scrollRaf=0;if(!book||S.mode!=='scroll'||!strip.children.length)return;cur=stripCurrent();updateHud();save()})},{passive:true});
+strip.addEventListener('scroll',()=>{if(scrollRaf)return;scrollRaf=requestAnimationFrame(()=>{scrollRaf=0;if(!book||S.mode!=='scroll'||sc<0||!sp)return;cur=stripCurrent();updateHud();save()})},{passive:true});
 ['pointerdown','wheel','touchstart'].forEach(t=>strip.addEventListener(t,()=>{pin=-1},{passive:true}));
 strip.addEventListener('click',()=>toggleHud());
 
 /* ---- navigation ---- */
-const atEnd=()=>{const s=spreadAt(cur);return s[s.length-1]>=n()-1};
+const atEnd=()=>{const s=spreadAt(cur);return s[s.length-1]>=CH().end};
 function go(i){
-  if(!book)return;i=Math.max(0,Math.min(n()-1,i));
+  if(!book)return;hideEnd();i=Math.max(0,Math.min(n()-1,i));
   if(S.mode==='scroll')return scrollToPage(i);
   cur=spreadAt(i)[0];renderPaged();if(playing)restartTimer();
 }
 function next(){
   if(!book)return;
-  if(S.mode==='scroll')return strip.scrollBy({top:strip.clientHeight*.85,behavior:'smooth'});
-  if(atEnd())return toast('已经是最后一页');
+  if(endOn)return nextChapter(false);
+  if(S.mode==='scroll')return atBottom()?showEnd(false):strip.scrollBy({top:strip.clientHeight*.85,behavior:'smooth'});
+  if(atEnd())return showEnd(false);
   const s=spreadAt(cur);go(s[s.length-1]+1);
 }
 function prev(){
   if(!book)return;
+  if(endOn)return hideEnd();
   if(S.mode==='scroll')return strip.scrollBy({top:-strip.clientHeight*.85,behavior:'smooth'});
-  if(cur===0)return toast('已经是第一页');
+  const c=CH();
+  if(cur===c.start){const ci=chOf(cur);if(ci===0)return toast('已经是第一页');toast(`回到上一章：${book.chapters[ci-1].name}`);return go(c.start-1)}
   go(spreadAt(cur-1)[0]);
 }
 const goLeft=()=>S.dir==='rtl'?next():prev(),goRight=()=>S.dir==='rtl'?prev():next();
+function nextChapter(play){
+  const ci=chOf(cur),nx=book.chapters[ci+1];
+  markDone(ci);hideEnd();setPlay(false);
+  cur=nx?nx.start:0;show();
+  if(play)setPlay(true);
+  toast(nx?(play?`续播：${nx.name}`:nx.name):'从第一章开始');
+}
+function markDone(ci){book.done.add(book.chapters[ci].name);save()}
+
+/* ---- end of chapter card ---- */
+function showEnd(auto){
+  const ci=chOf(cur),c=book.chapters[ci],nx=book.chapters[ci+1],multi=book.chapters.length>1;
+  markDone(ci);setPlay(false);endOn=true;
+  reader.classList.add('hud-off');openToc(false);togglePanel(false);
+  $('#endK').textContent=nx?'本章读完了':multi?'全书读完了':'读完了';
+  $('#endT').textContent=multi?c.name:book.name;
+  $('#endN').textContent=nx?`下一章：${nx.name} · ${nx.end-nx.start+1} 页`:multi?`共 ${book.chapters.length} 章，已经是最后一章`:`共 ${n()} 页`;
+  $('#endNext').textContent=nx?'下一章':multi?'从第一章开始':'从头再看';
+  $('#endPlay').hidden=!nx;$('#endToc').hidden=!multi;$('#endAgain').hidden=!multi;
+  $('#end').hidden=false;
+  clearInterval(cdT);$('#endCd').hidden=!(auto&&nx);
+  if(auto&&nx){let k=5;$('#endSec').textContent=k;cdT=setInterval(()=>{k--;if(k<=0){clearInterval(cdT);nextChapter(true)}else $('#endSec').textContent=k},1000)}
+  $('#endNext').focus({preventScroll:true});
+}
+function hideEnd(){if(!endOn)return;endOn=false;$('#end').hidden=true;clearInterval(cdT);$('#endCd').hidden=true}
+$('#endNext').onclick=()=>nextChapter(false);
+$('#endPlay').onclick=()=>nextChapter(true);
+$('#endCancel').onclick=()=>{clearInterval(cdT);$('#endCd').hidden=true};
+$('#endToc').onclick=()=>{hideEnd();openToc(true)};
+$('#endAgain').onclick=()=>go(CH().start);
+$('#endStay').onclick=hideEnd;
+
+/* ---- table of contents ---- */
+function openToc(on){
+  const el=$('#toc');el.classList.toggle('on',on);el.setAttribute('aria-hidden',String(!on));
+  if(!on||!book)return;
+  setPlay(false);togglePanel(false);
+  const ci=chOf(cur);
+  $('#tocHead').textContent=`目录 · 共 ${book.chapters.length} 章`;$('#tocSub').textContent=book.name;
+  $('#tocList').replaceChildren(...book.chapters.map((c,k)=>{
+    const b=document.createElement('button');b.type='button';b.className='tci'+(k===ci?' cur':'')+(book.done.has(c.name)?' read':'');
+    const x=document.createElement('span');x.className='tx';x.textContent=k+1;
+    const nm=document.createElement('span');nm.className='tn';nm.textContent=c.name;
+    const m=document.createElement('span');m.className='tm';m.textContent=(k===ci?'正在看 · ':book.done.has(c.name)?'已读 · ':'')+`${c.end-c.start+1} 页`;
+    b.append(x,nm,m);b.onclick=()=>{openToc(false);if(k!==ci){go(c.start);toast(c.name)}};return b}));
+  requestAnimationFrame(()=>$('#tocList .cur')?.scrollIntoView({block:'center'}));
+}
+$('#toc').addEventListener('click',e=>{if(e.target.id==='toc')openToc(false)});
+$('#tocClose').onclick=()=>openToc(false);
+$('#tocBtn').onclick=()=>openToc(true);
+$('#title').onclick=()=>{if(book&&book.chapters.length>1)openToc(true)};
+
 function updateHud(){
   if(!book)return;
-  const s=S.mode==='scroll'?[cur]:spreadAt(cur);
-  $('#count').textContent=(s.length>1?`${s[0]+1}–${s[1]+1}`:`${s[0]+1}`)+` / ${n()}`;
-  slider.value=cur+1;slider.style.direction=S.dir==='rtl'?'rtl':'ltr';
+  const c=CH(),multi=book.chapters.length>1,s=S.mode==='scroll'?[cur]:spreadAt(cur),r=s.map(i=>i-c.start+1),len=c.end-c.start+1;
+  $('#count').textContent=(r.length>1?`${r[0]}–${r[1]}`:`${r[0]}`)+` / ${len}`;
+  slider.max=len;slider.value=r[0];slider.style.direction=S.dir==='rtl'?'rtl':'ltr';
+  $('#tBook').textContent=multi?book.name:'';$('#tBook').hidden=!multi;
+  $('#tCh').textContent=multi?c.name:book.name;$('#tCv').style.display=multi?'':'none';
+  $('#title').disabled=!multi;$('#tocBtn').hidden=!multi;
   $('#left').setAttribute('aria-label',S.dir==='rtl'?'下一页':'上一页');$('#right').setAttribute('aria-label',S.dir==='rtl'?'上一页':'下一页');
 }
 function save(){
   clearTimeout(saveT);const b=book,page=cur;
-  saveT=setTimeout(()=>{if(!b)return;const list=store.get('cr:recent',[]).filter(r=>r.id!==b.id);list.unshift({id:b.id,name:b.name,page,n:b.pages.length,t:Date.now()});store.set('cr:recent',list.slice(0,8))},400);
+  saveT=setTimeout(()=>{if(!b)return;const c=b.chapters[chOf(page)],list=store.get('cr:recent',[]).filter(r=>r.id!==b.id);
+    list.unshift({id:b.id,name:b.name,page,n:b.pages.length,ch:b.chapters.length>1?c.name:'',chPage:page-c.start+1,done:[...b.done],t:Date.now()});store.set('cr:recent',list.slice(0,8))},400);
 }
-slider.addEventListener('input',()=>{$('#count').textContent=`${slider.value} / ${n()}`});
-slider.addEventListener('change',()=>go(slider.value-1));
+slider.addEventListener('input',()=>{$('#count').textContent=`${slider.value} / ${slider.max}`});
+slider.addEventListener('change',()=>go(CH().start+(+slider.value)-1));
 $('#left').onclick=goLeft;$('#right').onclick=goRight;
 
-/* ---- autoplay ---- */
-function restartTimer(){clearInterval(timer);timer=setInterval(()=>{if(atEnd()){setPlay(false);toast('已经到最后一页');return}next()},S.sec*1000)}
+/* ---- autoplay; at a chapter's end it hands over to the end card, which counts down and plays on ---- */
+function restartTimer(){clearInterval(timer);timer=setInterval(()=>{if(atEnd())return showEnd(true);next()},S.sec*1000)}
 function setPlay(on){
   playing=on;clearInterval(timer);cancelAnimationFrame(raf);
   $('#play').classList.toggle('on',on);$('#play use').setAttribute('href',on?'#i-pause':'#i-play');$('#play span').textContent=on?'暂停':'自动';
@@ -362,13 +500,13 @@ function setPlay(on){
   if(S.mode==='scroll'){
     let last=performance.now(),acc=0;pin=-1;
     const step=t=>{acc+=S.speed*(t-last)/1000;last=t;const w=Math.floor(acc);if(w){strip.scrollTop+=w;acc-=w}
-      if(strip.scrollTop+strip.clientHeight>=strip.scrollHeight-2){setPlay(false);toast('已经到最后一页');return}
+      if(atBottom())return showEnd(true);
       raf=requestAnimationFrame(step)};
     raf=requestAnimationFrame(step);
   }else restartTimer();
-  showHud(false);
+  showHud(false);reader.classList.add('hud-off');
 }
-$('#play').onclick=()=>{setPlay(!playing);if(playing)toast(S.mode==='scroll'?`自动滚动中，每秒 ${S.speed} 像素`:`每 ${S.sec} 秒自动翻一页`)};
+$('#play').onclick=()=>{if(endOn)return;setPlay(!playing);if(playing)toast(S.mode==='scroll'?`自动滚动中，每秒 ${S.speed} 像素`:`每 ${S.sec} 秒自动翻一页`)};
 
 /* ---- touch: tap zones, swipe, pinch and double-tap zoom ---- */
 function applyZoom(){
@@ -431,13 +569,15 @@ $('#full').onclick=async()=>{
 document.addEventListener('keydown',e=>{
   if(!book||e.target.tagName==='INPUT'&&e.target.type!=='range')return;
   const k=e.key;
-  if(k==='ArrowLeft'&&S.mode!=='scroll'){e.preventDefault();goLeft()}
-  else if(k==='ArrowRight'&&S.mode!=='scroll'){e.preventDefault();goRight()}
-  else if(k===' '||k==='PageDown'){e.preventDefault();next()}
+  if(k==='Escape'){if($('#toc').classList.contains('on'))openToc(false);else if(endOn)hideEnd();else togglePanel(false);return}
+  if($('#toc').classList.contains('on'))return;
+  if(k==='ArrowLeft'&&(S.mode!=='scroll'||endOn)){e.preventDefault();goLeft()}
+  else if(k==='ArrowRight'&&(S.mode!=='scroll'||endOn)){e.preventDefault();goRight()}
+  else if(k===' '||k==='PageDown'){if(endOn&&e.target.tagName==='BUTTON')return;e.preventDefault();next()}
   else if(k==='PageUp'){e.preventDefault();prev()}
-  else if(k==='Escape')togglePanel(false);
   else if(k==='f'||k==='F')$('#full').click();
   else if(k==='p'||k==='P')$('#play').click();
+  else if(k==='t'||k==='T')openToc(true);
 });
 let rzT=0;
 addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(book&&S.mode!=='scroll'){cur=spreadAt(cur)[0];renderPaged()}},150)});
@@ -451,7 +591,7 @@ function renderSettings(){
 }
 function setOpt(k,v){
   S[k]=v;saveSet();renderSettings();if(!book)return;
-  if(k==='mode')applyMode();
+  if(k==='mode'){sc=-1;applyMode()}
   else if(k==='dir'){updateHud();if(S.mode!=='scroll')renderPaged()}
   else if(k==='sort'){sortPages();applyMode()}
   else if(k==='width')strip.style.setProperty('--w',v+'%');
@@ -465,13 +605,14 @@ function renderRecent(){
   const list=store.get('cr:recent',[]);$('#recentSec').hidden=!list.length;
   $('#recent').replaceChildren(...list.map(r=>{
     const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span'),d=new Date(r.t);
-    a.className='nm';a.textContent=r.name;b.className='pg';b.textContent=`第 ${r.page+1} / ${r.n} 页 · ${d.getMonth()+1}月${d.getDate()}日`;
+    a.className='nm';a.textContent=r.name;b.className='pg';
+    b.textContent=(r.ch?`${r.ch} 第 ${r.chPage} 页`:`第 ${r.page+1} / ${r.n} 页`)+` · ${d.getMonth()+1}月${d.getDate()}日`;
     li.append(a,b);return li}));
 }
 const inF=$('#inFiles'),inD=$('#inDir');
 $('#pickFiles').onclick=()=>inF.click();
 if(!('webkitdirectory' in inD))$('#pickDir').hidden=true;else $('#pickDir').onclick=()=>inD.click();
-for(const inp of [inF,inD])inp.onchange=()=>{const f=[...inp.files];inp.value='';if(!f.length&&inp===inD)toast('这个文件夹里没有读到文件，试试“选择图片或压缩包”再全选');openFiles(f)};
+for(const inp of [inF,inD])inp.onchange=()=>{const f=[...inp.files];inp.value='';if(!f.length&&inp===inD)toast('这个文件夹里没有读到文件，试试把文件夹压缩成 zip 再选');openFiles(f)};
 const drop=$('#drop');
 ['dragenter','dragover'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
 ['dragleave','drop'].forEach(t=>document.addEventListener(t,e=>{if(t==='dragleave'&&e.relatedTarget)return;drop.classList.remove('over')}));
