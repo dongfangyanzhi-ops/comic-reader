@@ -364,7 +364,7 @@ const OPTS={mode:[['auto','自动'],['single','单页'],['double','双页'],['sc
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const S=Object.assign({mode:'auto',dir:'rtl',cover:true,sort:'name',width:'100',sec:6,speed:80},store.get('cr:set',{}));
 const reader=$('#reader'),stage=$('#stage'),spread=$('#spread'),strip=$('#strip'),slider=$('#slider');
-let outT=0,turn=0,book=null,cur=0,playing=false,timer=0,raf=0,io=null,seq=0,hudT=0,saveT=0,toastT=0,pin=-1,pinUntil=0,endOn=false,cdT=0,sc=-1,sp=null;
+let outT=0,book=null,cur=0,playing=false,timer=0,raf=0,io=null,seq=0,hudT=0,saveT=0,toastT=0,pin=-1,pinUntil=0,endOn=false,cdT=0,sc=-1,sp=null;
 const Z={s:1,tx:0,ty:0};
 const ext=n=>(n.split('.').pop()||'').toLowerCase();
 const dirOf=p=>{const k=p.lastIndexOf('/');return k<0?'':p.slice(0,k)},baseOf=p=>p.slice(p.lastIndexOf('/')+1);
@@ -497,13 +497,12 @@ async function openFiles(list){
 }
 function startBook(name,items,id,shelfRec,startPage){
   closeBook(true);
-  book={name,items,pages:[],chapters:[],urls:new Map(),pending:new Map(),imgs:new Map(),id,shelf:shelfRec?shelfRec.id:null};
+  book={name,items,pages:[],chapters:[],urls:new Map(),pending:new Map(),id,shelf:shelfRec?shelfRec.id:null};
   const rec=shelfRec?shelfRec.prog:store.get('cr:recent',[]).find(r=>r.id===id);
   book.done=new Set(rec?.done||[]);
   sortPages();
   cur=startPage!=null?Math.max(0,Math.min(items.length-1,startPage)):rec&&rec.page>0&&rec.page<items.length?rec.page:0;
   clearTimeout(outT);reader.classList.remove('out');reader.classList.add('on');document.body.style.overflow='hidden';
-  turn=0;
   applyMode();
   const nc=book.chapters.length;
   if(startPage!=null){if(nc>1)toast(CH().name+(cur>CH().start?` · 第 ${cur-CH().start+1} 页`:''))}
@@ -537,19 +536,7 @@ function url(i){
   if(!p){p=b.pages[i].get().then(bl=>{const u=URL.createObjectURL(bl);if(book===b)b.urls.set(i,u);return u});b.pending.set(i,p);p.catch(()=>b.pending.delete(i))}
   return p;
 }
-function evict(lo,hi){for(const[i,u]of book.urls)if(i<lo||i>hi){URL.revokeObjectURL(u);book.urls.delete(i);book.pending.delete(i);book.imgs.delete(i)}}
-// The pages next to the one on screen (both ways) are kept as decoded <img>s, so a turn either way only swaps
-// them in. Before, a turn made new <img>s and decoded the picture again, and nothing behind was ready at all.
-function pageImg(i){
-  const b=book;let p=b.imgs.get(i);
-  if(!p){
-    p=url(i).then(async u=>{const im=new Image();im.alt='';im.src=u;
-      // decode() can stall in a background page; never let it hold the page turn for long
-      await Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);return im});
-    b.imgs.set(i,p);p.catch(()=>{if(b.imgs.get(i)===p)b.imgs.delete(i)});
-  }
-  return p;
-}
+function evict(lo,hi){for(const[i,u]of book.urls)if(i<lo||i>hi){URL.revokeObjectURL(u);book.urls.delete(i);book.pending.delete(i)}}
 function closeBook(silent){
   setPlay(false);hideEnd();openToc(false);
   if(book)for(const u of book.urls.values())URL.revokeObjectURL(u);
@@ -581,23 +568,22 @@ function show(){
 async function renderPaged(){
   const s=spreadAt(cur),my=++seq;
   const slow=setTimeout(()=>my===seq&&busy(true,'正在加载…'),300);
-  let imgs=[];
-  try{imgs=await Promise.all(s.map(pageImg))}
-  catch(e){if(my===seq)toast(e.message||'这一页读取失败')}
+  const imgs=s.map(()=>{const im=new Image();im.alt='';return im});
+  try{
+    const us=await Promise.all(s.map(url));
+    if(my!==seq)return;
+    us.forEach((u,k)=>imgs[k].src=u);
+    // decode() can stall in a background page; never let it hold the page turn for long
+    await Promise.all(imgs.map(im=>Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,1500))])));
+  }catch(e){if(my===seq)toast(e.message||'这一页读取失败')}
   finally{clearTimeout(slow);if(my===seq)busy(false)}
   if(my!==seq)return;
   resetZoom();
   spread.dataset.n=s.length;spread.classList.toggle('rtl',S.dir==='rtl');
   spread.replaceChildren(...imgs);
-  // the new page slides in from the side it comes from: from the left when reading right to left
-  if(turn&&!RM.matches&&!document.hidden){const x=(S.dir==='rtl'?-turn:turn)*42;spread.animate([{opacity:.35,transform:`translateX(${x}px)`},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})}
-  turn=0;
   updateHud();save();evict(cur-24,cur+24);
-  // keep 4 pages ahead and 2 behind ready; let go of the rest
-  const lo=Math.max(0,s[0]-2),hi=Math.min(n()-1,s[s.length-1]+4);
-  for(const k of [...book.imgs.keys()])if(k<lo||k>hi)book.imgs.delete(k);
-  for(let i=s[s.length-1]+1;i<=hi;i++)pageImg(i).catch(()=>{});
-  for(let i=s[0]-1;i>=lo;i--)pageImg(i).catch(()=>{});
+  const last=s[s.length-1],stop=Math.min(n()-1,last+3);
+  for(let i=last+1;i<=stop;i++)url(i).then(u=>{const im=new Image();im.src=u;im.decode().catch(()=>{})}).catch(()=>{});
 }
 function buildStrip(){
   io?.disconnect();
@@ -640,7 +626,7 @@ const atEnd=()=>{const s=spreadAt(cur);return s[s.length-1]>=CH().end};
 function go(i){
   if(!book)return;hideEnd();i=Math.max(0,Math.min(n()-1,i));
   if(S.mode==='scroll')return scrollToPage(i);
-  const to=spreadAt(i)[0];turn=Math.sign(to-cur);cur=to;renderPaged();if(playing)restartTimer();
+  cur=spreadAt(i)[0];renderPaged();if(playing)restartTimer();
 }
 function next(){
   if(!book)return;
