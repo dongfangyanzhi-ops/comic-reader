@@ -106,7 +106,9 @@ body.dragging{cursor:grabbing}
 .bmc{flex:none;width:64px;aspect-ratio:2/3;border-radius:3px 6px 6px 3px;overflow:hidden;background:var(--card);box-shadow:0 0 0 1px var(--line)}.bmc img{width:100%;height:100%;object-fit:cover;display:block}
 .btn.ghost{border-color:var(--line);display:inline-flex;align-items:center;gap:6px}.btn.ghost svg{width:16px;height:16px}.btn.ghost.on{border-color:var(--red);color:var(--red)}
 .back{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 12px 0 4px;margin:0 0 6px -6px;border:0;border-radius:10px;background:none;color:var(--ink);font-size:16px;font-weight:600;cursor:pointer}.back svg{width:22px;height:22px}
-#vBook{position:relative;isolation:isolate}
+/* the book page lies over the shelf with its own scrolling, so the shelf never scrolls or moves under it */
+#vBook{position:fixed;inset:0;z-index:2;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--bg)}#vBook[hidden]{display:none}
+.bwrap{position:relative;isolation:isolate;max-width:1180px;margin:0 auto;min-height:calc(100% + 1px);padding:calc(clamp(18px,4vw,44px) + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(4vw,16px,env(safe-area-inset-left))}
 .amb{position:absolute;z-index:-1;left:50%;width:100vw;top:-220px;height:820px;transform:translateX(-50%);background:center/100% 100% no-repeat;opacity:0;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent);pointer-events:none;transition:opacity .5s}.amb.on{opacity:.5}
 @media (prefers-color-scheme:light){.amb.on{opacity:.3}}
 .bhero{display:flex;gap:clamp(18px,3.4vw,40px);align-items:stretch;margin:10px 0 44px}.bhero .bcv{align-self:flex-start}.binfo{display:flex;flex-direction:column;justify-content:space-between}
@@ -268,7 +270,7 @@ body:has(#job.on) #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
   <ul class="shelf" id="shelf"></ul>
   <p class="foot" id="foot" hidden></p>
 </section>
-<section id="vBook" hidden>
+<section id="vBook" hidden><div class="bwrap">
   <div class="amb" id="bAmb" aria-hidden="true"></div>
   <button class="back" id="bBack" type="button"><svg><use href="#i-back"/></svg>书架</button>
   <div class="bhero">
@@ -284,7 +286,7 @@ body:has(#job.on) #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
   </div>
   <h2 class="ch2">章节</h2>
   <ul class="shelf chs" id="chs"></ul>
-</section>
+</div></section>
   <input type="file" id="inAddDir" webkitdirectory multiple hidden>
   <input type="file" id="inAddZip" multiple accept=".zip,.cbz,application/zip,image/*,.heic,.heif,.webp,.avif" hidden>
 </main>
@@ -590,7 +592,7 @@ function closeBook(silent){
   $('#panel').classList.remove('on');
   if(!silent){
     if(RM.matches)reader.classList.remove('on');else{reader.classList.add('out');outT=setTimeout(()=>reader.classList.remove('on','out'),200)}
-    document.body.style.overflow='';const d=document;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d)?.catch?.(()=>{});renderView();setTimeout(renderView,450)}
+    document.body.style.overflow='';const d=document;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d)?.catch?.(()=>{});renderView(true);setTimeout(()=>renderView(true),450)}
 }
 
 /* ---- chapters and spreads ---- */
@@ -1003,7 +1005,7 @@ async function makeCover(blob){
 let jobChain=Promise.resolve(),jobHideT=0;
 function job(title,detail,frac){
   const el=$('#job');clearTimeout(jobHideT);
-  if(title==null){el.classList.remove('on');jobHideT=setTimeout(()=>{el.hidden=true},300);return}
+  if(title==null){el.classList.remove('on');jobHideT=setTimeout(()=>{el.hidden=true;reloadIfIdle()},300);return}
   el.hidden=false;requestAnimationFrame(()=>el.classList.add('on'));
   $('#jobT').textContent=title;$('#jobD').textContent=detail||'';
   $('#jobBar').style.transform=`scaleX(${frac==null?0:Math.max(.02,Math.min(1,frac))})`;$('#job').classList.toggle('spin',frac==null);
@@ -1081,7 +1083,7 @@ function progText(bk){
   if(p.pct>=100)return`已读完 · ${size}`;
   return(p.ch?`读到 ${p.ch}`:`读到第 ${p.page+1} 页`)+` · ${p.pct}%`;
 }
-async function renderShelf(pre){
+async function renderShelf(pre,keep){
   let books=pre||null;
   // right after the app is opened storage can be slow to answer: try a few times before giving up, and never show
   // the empty shelf unless a read actually came back with no books
@@ -1090,6 +1092,9 @@ async function renderShelf(pre){
   // once books have been dragged into an order, keep it (new books go first); until then, last read first
   const manual=books.some(b=>b.order!=null);
   books.sort(manual?(a,b)=>(a.order??-1)-(b.order??-1)||b.added-a.added:(a,b)=>(b.last||b.added)-(a.last||a.added));
+  // back from a book: every book keeps its place (the one just read moves to the front next time the shelf is
+  // opened), so nothing jumps around under your finger; books that are new since then go first
+  if(keep){const pos=new Map([...$('#shelf').children].map((li,k)=>[li.dataset.id,k]));if(pos.size)books.sort((a,b)=>(pos.get(a.id)??-1)-(pos.get(b.id)??-1))}
   $('#empty').hidden=books.length>0;
   // on opening the app the cards fly in, but only once their covers are decoded (at most 250ms): decoding while
   // they move is what made the start stutter
@@ -1146,8 +1151,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#bm').hidden)cl
 
 /* ---- book page: the chapters of one book, each with its first picture as cover ---- */
 let view='shelf',viewId=null,bookSeq=0;
-function showView(v){view=v;$('#vShelf').hidden=v!=='shelf';$('#vBook').hidden=v!=='book'}
-function renderView(){if(view==='book'&&viewId)return showBook(viewId);showView('shelf');return renderShelf()}
+// the shelf stays laid out (and where it was scrolled to) under the book page; it only stops taking taps and focus
+function showView(v){view=v;$('#vBook').hidden=v!=='book';$('#vShelf').inert=v==='book';if(v==='shelf')setTimeout(reloadIfIdle,600)}
+let newVersion=false;
+function reloadIfIdle(){if(newVersion&&!book&&view==='shelf'&&!syncing&&!drag&&!mo&&$('#bm').hidden&&$('#job').hidden)location.reload()}
+// keep: leave the books where they are on the shelf (coming back from reading), see renderShelf
+function renderView(keep){if(view==='book'&&viewId)return showBook(viewId);showView('shelf');return renderShelf(null,keep)}
 // Each cover spot (shelf card, book header, chapter card, menu) keeps one <img> that stays loaded and is moved
 // into every re-render, so leaving a book never blanks the covers while they are fetched and decoded again.
 const coverNodes=new Map();let firstShelf=true;
@@ -1160,41 +1169,27 @@ function coverImg(blob,name,key,lazy){
   return im;
 }
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
-let shelfY=0;
-// shelf <-> book page. On tap a copy of the cover starts flying at once to where the other page will show it
-// (worked out beforehand), while a plain sheet of the background colour fades in over the page; the new page is
-// built under the sheet, which then fades away. Fading a solid sheet is cheap, where fading the whole page made
-// Safari repaint every cover. The copy also blends the outline, shadow and spine of the cover it leaves into those
-// of the cover it lands on, so nothing pops in at the end. Drawn by the app itself: Safari's view transitions
-// draw the new page too high near the top of a tab (where its toolbar sits) and then snap it down.
+// shelf <-> book page. On tap a copy of the cover starts flying at once to where the other page shows it, while a
+// plain sheet of the background colour fades in; the book page is put up (or taken down) under the sheet, which
+// then fades away. The book page is a layer over the shelf with its own scrolling, so the shelf itself never
+// scrolls or moves: Safari moving its toolbar after a scroll jump is what made the covers jump. The copy also
+// blends the outline, shadow and spine of the cover it leaves into those of the cover it lands on.
 let mo=null;
-// wait until scrolling and the browser's own bars have stopped moving the page (Safari can grow or shrink its
-// toolbar right after a scroll jump), so the page fades in where it will stay. At most 450ms.
-const steady=()=>new Promise(res=>{
-  const sig=()=>`${innerHeight}|${visualViewport?.height}|${scrollY}`,t0=performance.now();let last=sig(),same=0;
-  const f=()=>{const s=sig();if(s===last)same++;else{last=s;same=0}if(same>=3||performance.now()-t0>450)res();else requestAnimationFrame(f)};
-  requestAnimationFrame(f);
-});
 // an element's corner radii as "h h h h / v v v v", divided by a scale
 function radii(el,sx,sy){
   const cs=getComputedStyle(el),cs4=['TopLeft','TopRight','BottomRight','BottomLeft'].map(k=>cs[`border${k}Radius`].split(' ').map(parseFloat));
   return cs4.map(r=>`${r[0]/sx}px`).join(' ')+' / '+cs4.map(r=>`${(r[1]??r[0])/sy}px`).join(' ');
 }
 const shadowOf=(el,s)=>{const v=getComputedStyle(el).boxShadow;return!v||v==='none'?'none':v.replace(/(-?\d*\.?\d+)px/g,(_,n)=>`${n/s}px`)};
-// lay out a hidden view for a moment to measure something in it (nothing is drawn in between)
-function measureIn(v,fn){
-  const a=$('#vShelf'),b=$('#vBook'),ha=a.hidden,hb=b.hidden,y=scrollY;
-  a.hidden=v!=='shelf';b.hidden=v!=='book';
-  try{return fn()}catch{return null}finally{a.hidden=ha;b.hidden=hb;if(scrollY!==y)scrollTo(0,y)}
-}
 const mk=(t,c)=>{const e=document.createElement(t);e.className=c;return e};
 const EASE='cubic-bezier(.2,.8,.2,1)',FLY=420;
-// predict(): where the cover will be on the new page (viewport box), or null; may be async.
-// update(): switches the page. target(): selector of the cover on the new page.
+const boxOf=el=>{const r=el?.getBoundingClientRect();return r?.width?{left:r.left,top:r.top,width:r.width,height:r.height}:null};
+// predict(): where the cover will be (viewport box) or null, may be async. update(): switches the page.
+// target(): selector of the cover on the new page.
 function morph(fromEl,{predict,update,target}){
   mo?.stop();
-  const pic=fromEl?.querySelector('img,.ph'),r0=fromEl?.getBoundingClientRect();
-  if(RM.matches||document.hidden||!pic||!r0?.width)return update();
+  const pic=fromEl?.querySelector('img,.ph'),r0=boxOf(fromEl);
+  if(RM.matches||document.hidden||!pic||!r0||r0.top+r0.height<=0||r0.top>=innerHeight)return update();
   const me={dead:false,hidden:[fromEl]};mo=me;
   const veil=mk('div','veil'),g=mk('div','mghost'),sa=mk('i','msh'),sb=mk('i','msh'),box=mk('div','mpic'),sp=mk('i','mspine');
   g.style.cssText=`left:${r0.left}px;top:${r0.top}px;width:${r0.width}px;height:${r0.height}px`;
@@ -1204,10 +1199,10 @@ function morph(fromEl,{predict,update,target}){
   document.body.append(veil,g);fromEl.style.visibility='hidden';
   me.stop=()=>{me.dead=true;g.remove();veil.remove();for(const e of me.hidden)e.style.visibility='';if(mo===me)mo=null};
   const veilIn=veil.animate([{opacity:0},{opacity:1}],{duration:140,easing:'ease-out',fill:'forwards'});
-  let fly=null,t0=0,landed=null;
-  // fly to box r. The first launch also blends the looks; a later one (the guess was off) only moves.
+  let fly=null,t0=0,aim=null;
+  // fly to box r. The first launch also blends the looks; a later one (the guess was off) only changes course.
   const launch=(r,styleEl)=>{
-    const sx=r.width/r0.width,sy=r.height/r0.height,to=`translate(${r.left-r0.left}px,${r.top-r0.top}px) scale(${sx},${sy})`;
+    const sx=r.width/r0.width,sy=r.height/r0.height,to=`translate(${r.left-r0.left}px,${r.top-r0.top}px) scale(${sx},${sy})`;aim=r;
     if(fly){const now=getComputedStyle(g).transform;fly.cancel();
       fly=g.animate([{transform:now},{transform:to}],{duration:Math.max(180,FLY-(performance.now()-t0)),easing:EASE,fill:'forwards'});return}
     t0=performance.now();const T={duration:FLY,easing:EASE,fill:'forwards'};
@@ -1217,63 +1212,54 @@ function morph(fromEl,{predict,update,target}){
     sb.style.cssText=`box-shadow:${shadowOf(styleEl,sx)};border-radius:${re};opacity:0`;
     box.animate([{borderRadius:rs},{borderRadius:re}],T);
     sa.animate([{opacity:1},{opacity:0}],T);sb.animate([{opacity:0},{opacity:1}],T);
-    if(toCard){sp.style.width=`${9/sx}px`}
+    if(toCard)sp.style.width=`${9/sx}px`;
     if(fromCard!==toCard)sp.animate([{opacity:fromCard?1:0},{opacity:toCard?1:0}],T);
   };
-  const guess=Promise.resolve().then(predict).catch(()=>null).then(r=>{if(r&&!me.dead&&!landed)launch(r,document.querySelector(target()))});
+  let done=false;
+  const guess=Promise.resolve().then(predict).catch(()=>null).then(r=>{if(r&&!me.dead&&!done)launch(r,document.querySelector(target()))});
   return (async()=>{
-    try{await Promise.all([veilIn.finished.catch(()=>{}),guess]);await update();await steady()}
+    try{await Promise.all([veilIn.finished.catch(()=>{}),guess]);await update()}
     catch(e){me.stop();throw e}
-    if(me.dead)return;
+    done=true;if(me.dead)return;
     fromEl.style.visibility='';
-    const to=document.querySelector(target()),ra=to?.getBoundingClientRect();
-    if(to&&ra?.width){
-      landed=ra;to.style.visibility='hidden';me.hidden.push(to);
+    const to=document.querySelector(target()),ra=boxOf(to);
+    if(ra){
+      to.style.visibility='hidden';me.hidden.push(to);
       if(!fly)launch(ra,to);
-      else{
-        // compare where the flight ends with where the cover really is
-        const kf=fly.effect.getKeyframes(),last=new DOMMatrix(kf[kf.length-1].transform);
-        if(Math.abs(r0.left+last.e-ra.left)>2||Math.abs(r0.top+last.f-ra.top)>2||Math.abs(r0.width*last.a-ra.width)>2)launch(ra,to)}
+      else if(Math.abs(aim.left-ra.left)>2||Math.abs(aim.top-ra.top)>2||Math.abs(aim.width-ra.width)>2)launch(ra,to);
     }else g.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'});
-    const out=veil.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out',fill:'forwards'});veilIn.cancel();
+    const out=veil.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-out',fill:'forwards'});veilIn.cancel();
     await Promise.all([out.finished.catch(()=>{}),fly?.finished.catch(()=>{})]);
     if(!me.dead)me.stop();
   })();
 }
-// where the book page will show its cover: at the top of the page, which opens scrolled to the top
-let cvAt=null;
+// where the book page shows its cover: lay the (hidden) page out for a moment and look; nothing is drawn in between,
+// and since it is a layer of its own this doesn't touch the shelf or its scrolling
 function bookCoverAt(){
-  const k=innerWidth+'x'+innerHeight;
-  if(cvAt?.k!==k){const r=measureIn('book',()=>{const b=$('#bCv').getBoundingClientRect();return b.width?{left:b.left,top:b.top+scrollY,width:b.width,height:b.height}:null});if(!r)return null;cvAt={k,r}}
-  return cvAt.r;
+  const v=$('#vBook');if(!v.hidden)return boxOf($('#bCv'));
+  v.style.visibility='hidden';v.hidden=false;
+  try{return boxOf($('#bCv'))}finally{v.hidden=true;v.style.visibility=''}
 }
-function enterBook(id,from){shelfY=scrollY;return morph(from,{predict:bookCoverAt,update:()=>showBook(id),target:()=>'#bCv'})}
-async function leaveBook(){
+function enterBook(id,from){return morph(from,{predict:bookCoverAt,update:()=>showBook(id),target:()=>'#bCv'})}
+function leaveBook(){
   const id=viewId,sel=`#shelf .cvb[data-id="${CSS.escape(id)}"]`;
-  let built=null,plan=null;
+  let built=null;
   return morph($('#bCv'),{
-    // build the shelf (hidden) first, then work out where the card will be once the shelf's scroll is restored
+    // refresh the shelf under the book page (it can't be seen there); the books keep their places, so the card is
+    // where you tapped it, and the copy flies straight back to it
     async predict(){
       let books=null;try{books=await getBooks()}catch{}
-      if(!books||view!=='book')return null;
-      built=renderShelf(books);
-      const m=measureIn('shelf',()=>{const c=$(sel);if(!c)return null;const r=c.getBoundingClientRect();
-        return{left:r.left,top:r.top+scrollY,width:r.width,height:r.height,maxY:Math.max(0,document.documentElement.scrollHeight-innerHeight)}});
-      if(!m)return null;
-      // the shelf puts the book read last first, so the one you came from may have moved right off screen: only
-      // then scroll, just far enough to bring it in. A card still partly on screen (you tapped it there) stays put.
-      let y=Math.min(shelfY,m.maxY);const vt=m.top-y;
-      if(vt+m.height<=0)y+=vt-16;else if(vt>=innerHeight)y+=vt+m.height-innerHeight+16;
-      y=Math.max(0,Math.min(m.maxY,y));
-      plan={y};return{left:m.left,top:m.top-y,width:m.width,height:m.height};
+      if(view!=='book')return null;
+      built=renderShelf(books,true);
+      const card=$(sel);if(!card)return null;
+      // only if it is off screen (new books came in meanwhile and pushed it down): bring it in, still hidden
+      const r=card.getBoundingClientRect();
+      if(r.bottom<=0)scrollBy(0,r.top-16);else if(r.top>=innerHeight)scrollBy(0,r.bottom-innerHeight+16);
+      return boxOf(card);
     },
     async update(){
-      viewId=null;view='shelf';showView('shelf');
-      if(plan){scrollTo(0,plan.y);await built;return}
-      await renderShelf();scrollTo(0,shelfY);
-      const card=$(sel);
-      if(card){const r=card.getBoundingClientRect();
-        if(r.bottom<=0)scrollBy(0,r.top-16);else if(r.top>=innerHeight)scrollBy(0,r.bottom-innerHeight+16)}
+      if(!built)built=renderShelf(null,true);
+      viewId=null;showView('shelf');await built;
     },
     target:()=>sel});
 }
@@ -1327,7 +1313,7 @@ async function showBook(id){
   try{rec=(pre&&await pre)||await getBook(id)}catch{}
   if(!rec){viewId=null;return renderView()}
   if(rec.fresh)seen(id);
-  const my=++bookSeq,switching=view!=='book'||viewId!==id;viewId=id;showView('book');if(switching)scrollTo(0,0);
+  const my=++bookSeq,switching=view!=='book'||viewId!==id;viewId=id;showView('book');if(switching)$('#vBook').scrollTop=0;
   const L=layout(shelfItems(rec),rec.name),p=rec.prog,done=new Set(p?.done||[]),chc=rec.chc||{};
   const ci=p?L.chapters.findIndex(c=>p.page>=c.start&&p.page<=c.end):-1,reading=p&&p.pct<100&&ci>=0;
   $('#bT').textContent=rec.name;
@@ -1592,7 +1578,13 @@ document.addEventListener('drop',async e=>{
 });
 renderSettings();applyPrivacy();renderView();setTimeout(autoSync,1500);
 window.comicReader={open:openFiles,add:addToShelf};
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+  // a new version took over: reload once to show it, but only when that interrupts nothing (on the shelf, not
+  // reading, importing, syncing or dragging); otherwise as soon as that is over
+  const had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had){newVersion=true;reloadIfIdle()}});
+}
 }
 </script>
 </body>

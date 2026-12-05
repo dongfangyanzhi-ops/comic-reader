@@ -1,6 +1,6 @@
 // Offline cache: answer from the cache at once, refresh it from the network in the background.
 // Bump VERSION when the file list changes.
-const VERSION = 'comic-reader-v28';
+const VERSION = 'comic-reader-v29';
 const FILES = ['./', './index.html', './manifest.webmanifest', './seal-64.png', './seal-180.png', './seal-192.png', './seal-512.png', './seal-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -21,7 +21,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || u.origin !== location.origin) return;
   e.respondWith(caches.open(VERSION).then(async cache => {
     const hit = await cache.match(req, { ignoreSearch: true });
-    const net = fetch(req).then(res => {
+    // past the browser's own cache (GitHub Pages lets it keep files for 10 minutes), or an update could take that long
+    const net = fetch(req, { cache: 'no-cache' }).then(res => {
       if (res.ok) cache.put(req, res.clone());
       return res;
     }).catch(() => null);
