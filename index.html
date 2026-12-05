@@ -116,6 +116,11 @@ body.dragging{cursor:grabbing}
 .bcv .ph{position:absolute;inset:0;display:grid;place-items:center;padding:12px;font-weight:800;text-align:center;overflow-wrap:anywhere}
 .binfo h1{font-family:var(--serif);font-size:clamp(30px,5vw,54px);letter-spacing:.03em;line-height:1.15;overflow-wrap:anywhere}.binfo .btns{margin-top:22px}
 .binfo .btn{white-space:normal;line-height:1.25;padding-block:8px;max-width:100%}
+.bmeta{margin:10px 0 0;color:var(--mute);font-size:15px;overflow-wrap:anywhere}
+.bsum,.bms{color:var(--mute);line-height:1.6;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:pre-line}
+.bsum{margin:12px 0 0;font-size:14px;max-width:44em;-webkit-line-clamp:3;cursor:pointer}.bsum.open{display:block;-webkit-line-clamp:unset;line-clamp:none;overflow:visible}
+.bms{margin:0 0 4px;font-size:13px;-webkit-line-clamp:4}.bsum[hidden],.bms[hidden],.gh .ib[hidden]{display:none}
+.foot{margin:64px 0 0;text-align:center;color:var(--mute);font-size:13px}
 .ch2{display:flex;align-items:center;gap:14px;font-size:13px;font-weight:700;letter-spacing:.2em;color:var(--mute);margin:0 0 20px}.ch2::after{content:"";flex:1;height:1px;background:var(--line)}
 .chs{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:24px 18px}
 .chno{position:absolute;top:6px;left:12px;background:rgba(0,0,0,.62);color:#fff;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;font-variant-numeric:tabular-nums}
@@ -193,6 +198,17 @@ body.blurcv .cvb img,body.blurcv .bcv img,body.blurcv .bmc img{filter:blur(18px)
 .mghost img{width:100%;height:100%;object-fit:cover;display:block;opacity:1}
 .mghost .ph{position:absolute;inset:0;display:grid;place-items:center;padding:12px;font-weight:800;text-align:center;overflow-wrap:anywhere}
 body.blurcv .mghost img{filter:blur(18px) saturate(.7);transform:scale(1.15)}
+/* all pages of a chapter as thumbnails */
+#grid{position:absolute;inset:0;z-index:4;background:rgba(13,13,14,.97);display:none;flex-direction:column}#grid.on{display:flex;animation:fade .2s}
+.gh{display:flex;align-items:center;gap:4px;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));border-bottom:1px solid #2a2a30}
+.gt{flex:1;min-width:0;text-align:center}.gt b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gt small{display:block;color:#8d8d8d;font-size:13px}
+.ib:disabled{opacity:.3;cursor:default}
+#gList{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));align-content:start;gap:18px 12px;padding:16px max(16px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));-webkit-overflow-scrolling:touch}
+.gi{position:relative;aspect-ratio:2/3;padding:0;border:0;border-radius:6px;background:#1c1c20;overflow:hidden;cursor:pointer}
+.gi img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:fade .2s}
+.gi .gn{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);background:rgba(0,0,0,.66);color:#fff;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;font-variant-numeric:tabular-nums}
+.gi.cur{box-shadow:0 0 0 3px var(--red)}.gi.cur .gn{background:var(--red)}
+#count{cursor:pointer}
 #toast{position:fixed;left:50%;bottom:84px;z-index:10;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:rgba(20,20,22,.92);color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;max-width:calc(100% - 32px);text-align:center;transition:opacity .2s,transform .2s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 body:has(#job.on) #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
@@ -218,6 +234,7 @@ body:has(#job.on) #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
   <symbol id="i-zip" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></g><path d="M10 5h2M10 8h2M10 11h2M10 14h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="9.2" y="16" width="3.6" height="3" rx=".8" fill="currentColor"/></symbol>
   <symbol id="i-sync" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5H6a4 4 0 0 1-.6-7.95A6 6 0 0 1 17 9.2a4.5 4.5 0 0 1 1 8.9"/><path d="M12 12v8M9 17l3 3 3-3"/></g></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" stroke-linejoin="round"/><circle cx="12" cy="12" r="3"/></g></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></g></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
@@ -255,6 +272,7 @@ body:has(#job.on) #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
     <p class="sub">点 ＋ 加入第一本书</p>
   </div>
   <ul class="shelf" id="shelf"></ul>
+  <p class="foot" id="foot" hidden></p>
 </section>
 <section id="vBook" hidden>
   <div class="amb" id="bAmb" aria-hidden="true"></div>
@@ -262,7 +280,7 @@ body:has(#job.on) #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
   <div class="bhero">
     <div class="bcv" id="bCv"></div>
     <div class="binfo">
-      <h1 id="bT"></h1>
+      <div><h1 id="bT"></h1><p class="bmeta" id="bMeta" hidden></p><p class="bsum" id="bSum" hidden></p></div>
       <div class="btns">
         <button class="btn pri" id="bGo" type="button"></button>
         <button class="btn" id="bFirst" type="button">从第一章开始</button>
@@ -279,6 +297,7 @@ body:has(#job.on) #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
 <div id="bm" hidden>
   <div class="bmbox" role="dialog" aria-label="这本书">
     <div class="bmh"><div class="bmc" id="bmC"></div><div><b id="bmT"></b><p id="bmI"></p></div></div>
+    <p class="bms" id="bmS" hidden></p>
     <button class="btn pri" id="bmOpen" type="button">继续阅读</button>
     <button class="btn" id="bmStart" type="button">从头开始读</button>
     <button class="btn danger" id="bmDel" type="button">删除这本书</button>
@@ -299,7 +318,8 @@ body:has(#job.on) #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
     <button class="ib" id="left" type="button"><svg><use href="#i-l"/></svg></button>
     <input type="range" id="slider" min="1" max="1" value="1" aria-label="页码">
     <button class="ib" id="right" type="button"><svg><use href="#i-r"/></svg></button>
-    <div id="count">1 / 1</div>
+    <div id="count" role="button" tabindex="0" aria-label="所有页面">1 / 1</div>
+    <button class="ib" id="gridBtn" type="button" aria-label="所有页面"><svg><use href="#i-grid"/></svg></button>
     <button id="tocBtn" type="button"><svg><use href="#i-list"/></svg><span>目录</span></button>
     <button id="play" type="button"><svg><use href="#i-play"/></svg><span>自动</span></button>
   </div>
@@ -321,6 +341,16 @@ body:has(#job.on) #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
       <div class="sh"><div style="min-width:0"><b id="tocHead">目录</b><small id="tocSub"></small></div><button class="ib" id="tocClose" type="button" aria-label="关闭目录"><svg><use href="#i-x"/></svg></button></div>
       <div id="tocList"></div>
     </div>
+  </div>
+  <div id="grid" aria-hidden="true" role="dialog" aria-label="所有页面">
+    <div class="gh">
+      <button class="ib" id="gClose" type="button" aria-label="关闭"><svg><use href="#i-x"/></svg></button>
+      <button class="ib" id="gPrev" type="button" aria-label="上一章"><svg><use href="#i-l"/></svg></button>
+      <div class="gt"><b id="gHead"></b><small id="gSub"></small></div>
+      <button class="ib" id="gNext" type="button" aria-label="下一章"><svg><use href="#i-r"/></svg></button>
+      <span class="ib" aria-hidden="true"></span>
+    </div>
+    <div id="gList"></div>
   </div>
   <div id="panel" role="dialog" aria-label="阅读设置">
     <div class="row"><div class="lab">版式</div><div class="seg" data-k="mode"></div></div>
@@ -401,6 +431,7 @@ async function zipList(src,label){
     p+=46+nl+xl+cl;
     const base=baseOf(z.name);
     if(z.name.endsWith('/')||base.startsWith('.')||z.name.includes('__MACOSX'))continue;
+    if(/^comicinfo\.xml$/i.test(base)){out.info??=z;continue}
     if(IMG.test(base)||ARC.test(base))out.push(z);
   }
   return out;
@@ -415,7 +446,25 @@ async function zipEntry(src,z){
   return new Blob([await new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob()],{type});
 }
 // entries of a zip: pictures, and zips inside it (zip:true) that are opened only when their turn comes
-async function readZip(src,label){return(await zipList(src,label)).map(z=>({path:z.name,zip:ARC.test(z.name),get:()=>zipEntry(src,z)}))}
+// .info: the zip's ComicInfo.xml (title, author, summary...), if it has one
+async function readZip(src,label){
+  const zs=await zipList(src,label),es=zs.map(z=>({path:z.name,zip:ARC.test(z.name),get:()=>zipEntry(src,z)}));
+  if(zs.info)es.info=()=>zipEntry(src,zs.info);
+  return es;
+}
+// ComicInfo.xml (the metadata file many comic tools put in a cbz) -> the few fields shown on the book page
+async function readInfo(get){
+  try{
+    const blob=await get();if(!blob||blob.size>2e6)return null;
+    const x=new DOMParser().parseFromString(await blob.text(),'application/xml');
+    if(x.getElementsByTagName('parsererror').length)return null;
+    const kids=[...x.documentElement.children],t=k=>kids.find(e=>e.localName===k)?.textContent.trim()||'';
+    const info={series:t('Series'),title:t('Title'),writer:t('Writer'),artist:t('Penciller')||t('CoverArtist'),publisher:t('Publisher'),genre:t('Genre'),tags:t('Tags'),year:t('Year'),summary:t('Summary'),manga:t('Manga')};
+    for(const k in info)if(!info[k])delete info[k];
+    return Object.keys(info).length?info:null;
+  }catch{return null}
+}
+const metaLine=i=>i?[i.writer,i.artist&&i.artist!==i.writer?i.artist:'',i.year,i.publisher,i.genre].filter(Boolean).join(' · '):'';
 // a zip of chapter zips (what pica-cli makes: 书名/第1话.zip ...) holds one book per top folder
 function splitBooks(entries,fallback){
   const books=new Map();
@@ -452,22 +501,23 @@ async function parseFiles(list){
   const files=[...list].filter(f=>!f.name.startsWith('.'));
   if(!files.length)return null;
   busy(true,`正在读取 ${files.length} 个文件…`);
-  const loose=[],flat=[],books=[];
+  const loose=[],flat=[],books=[];let looseInfo=null;
   try{
     for(const f of files){
       const path=f._path||f.webkitRelativePath||f.name;
       if(ARC.test(f.name)){
         const es=await readZip(f,f.name);
         if(!es.length)continue;
-        if(es.some(e=>e.zip))books.push(...splitBooks(es,stem(f.name)));
-        else if(path.includes('/'))es.forEach(e=>loose.push({path:path+'/'+e.path,ord:loose.length,get:e.get}));
+        if(es.some(e=>e.zip)){const bs=splitBooks(es,stem(f.name));if(es.info&&bs.length===1)bs[0].info=es.info;books.push(...bs)}
+        else if(path.includes('/')){looseInfo??=es.info;es.forEach(e=>loose.push({path:path+'/'+e.path,ord:loose.length,get:e.get}))}
         else if(es.some(e=>e.path.includes('/'))){
           const tops=new Set(es.map(e=>e.path.split('/')[0])),name=tops.size===1&&es.every(e=>e.path.includes('/'))?[...tops][0]:stem(f.name);
-          books.push({name,items:es.map((e,k)=>({path:f.name+'/'+e.path,ord:k,get:e.get}))});
+          books.push({name,items:es.map((e,k)=>({path:f.name+'/'+e.path,ord:k,get:e.get})),info:es.info});
         }
         else flat.push({f,es});
       }
       else if(IMG.test(f.name)||f.type.startsWith('image/'))loose.push({path,ord:loose.length,get:async()=>f});
+      else if(/^comicinfo\.xml$/i.test(f.name))looseInfo??=async()=>f;
     }
   }catch(err){busy(false);toast(err.message||'读取失败');return null}
   busy(false);
@@ -477,14 +527,14 @@ async function parseFiles(list){
     const series=onShelf.has(shared)?shared:'';
     const asChapters=flat.length===1||series||shared.length>=2||names.every(n=>/\d/.test(n));
     const toItems=xs=>{const items=[];for(const{f,es}of xs)es.forEach(e=>items.push({path:f.name+'/'+e.path,ord:items.length,get:e.get}));return items};
-    if(!asChapters)flat.forEach(x=>books.push({name:stem(x.f.name),items:toItems([x])}));
-    else books.push({name:series||(flat.length===1?names[0]:shared.length>=2?shared:`${names[0]} 等 ${flat.length} 章`),items:toItems(flat)});
+    if(!asChapters)flat.forEach(x=>books.push({name:stem(x.f.name),items:toItems([x]),info:x.es.info}));
+    else books.push({name:series||(flat.length===1?names[0]:shared.length>=2?shared:`${names[0]} 等 ${flat.length} 章`),items:toItems(flat),info:flat.find(x=>x.es.info)?.es.info});
   }
   if(loose.length){
     const withDir=files.find(f=>(f._path||f.webkitRelativePath||'').includes('/'));
     const imgs=files.filter(f=>!ARC.test(f.name));
     const name=withDir?(withDir._path||withDir.webkitRelativePath).split('/')[0]:imgs.length===1?stem(imgs[0].name):(sharedName(imgs.map(f=>stem(f.name)))||`${stem(imgs[0].name)} 等 ${imgs.length} 张`);
-    books.unshift({name,items:loose});
+    books.unshift({name,items:loose,info:looseInfo});
   }
   if(!books.length){toast('没有找到图片。支持 JPG、PNG、WebP、HEIC、GIF 和 ZIP / CBZ');return null}
   return books;
@@ -509,13 +559,13 @@ function startBook(name,items,id,shelfRec,startPage){
   if(startPage!=null){if(nc>1)toast(CH().name+(cur>CH().start?` · 第 ${cur-CH().start+1} 页`:''))}
   else if(cur)toast(`从上次读到的「${nc>1?CH().name+' ':''}第 ${cur-CH().start+1} 页」继续`);
   else if(nc>1)toast(`识别到 ${nc} 个章节，点屏幕中间可以打开目录`);
-  showHud(true);
+  showHud(true);awake(true);
 }
 function sortPages(){
   const keep=book.pages[cur]?.path,L=layout(book.items,book.name);
   book.pages=L.pages;book.chapters=L.chapters;
   for(const u of book.urls.values())URL.revokeObjectURL(u);
-  book.urls.clear();book.pending.clear();sc=-1;
+  book.urls.clear();book.pending.clear();sc=-1;dropThumbs(book);
   if(keep)cur=Math.max(0,book.pages.findIndex(p=>p.path===keep));
 }
 function layout(items,bookName){
@@ -539,8 +589,9 @@ function url(i){
 }
 function evict(lo,hi){for(const[i,u]of book.urls)if(i<lo||i>hi){URL.revokeObjectURL(u);book.urls.delete(i);book.pending.delete(i)}}
 function closeBook(silent){
-  setPlay(false);hideEnd();openToc(false);
+  setPlay(false);hideEnd();openToc(false);openGrid(false);awake(false);
   if(book)for(const u of book.urls.values())URL.revokeObjectURL(u);
+  dropThumbs(book);
   book=null;sc=-1;io?.disconnect();spread.replaceChildren();strip.replaceChildren();
   $('#panel').classList.remove('on');
   if(!silent){
@@ -627,7 +678,7 @@ const atEnd=()=>{const s=spreadAt(cur);return s[s.length-1]>=CH().end};
 function go(i){
   if(!book)return;hideEnd();i=Math.max(0,Math.min(n()-1,i));
   if(S.mode==='scroll')return scrollToPage(i);
-  cur=spreadAt(i)[0];renderPaged();if(playing)restartTimer();
+  cur=spreadAt(i)[0];renderPaged();if(playing)restartTimer();awake(true);
 }
 function next(){
   if(!book)return;
@@ -676,6 +727,72 @@ $('#endCancel').onclick=()=>{clearInterval(cdT);$('#endCd').hidden=true};
 $('#endToc').onclick=()=>{hideEnd();openToc(true)};
 $('#endAgain').onclick=()=>go(CH().start);
 $('#endStay').onclick=hideEnd;
+
+/* ---- keep the screen on while reading; let it sleep again after 10 minutes with no page turn or touch ---- */
+let wl=null,wantWl=false,wlT=0;
+async function awake(on){
+  wantWl=on;clearTimeout(wlT);
+  if(!on){const w=wl;wl=null;w?.release().catch(()=>{});return}
+  wlT=setTimeout(()=>awake(!!(playing&&book)),10*6e4);
+  if(wl||!navigator.wakeLock||document.hidden)return;
+  try{const w=await navigator.wakeLock.request('screen');if(!wantWl||wl){w.release().catch(()=>{});return}wl=w;w.addEventListener('release',()=>{if(wl===w)wl=null})}catch{}
+}
+// the lock ends by itself when the page is hidden (switching apps); take it again on return
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&book&&wantWl)awake(true)});
+reader.addEventListener('pointerdown',()=>{if(book)awake(true)},true);
+
+/* ---- all pages of a chapter as thumbnails; tap one to jump there ---- */
+let gCh=-1,gIo=null,gQ=[],gBusy=0;
+function openGrid(on,ci){
+  const el=$('#grid'),L=$('#gList');el.classList.toggle('on',on);el.setAttribute('aria-hidden',String(!on));
+  gIo?.disconnect();gQ=[];
+  if(!on||!book){L.replaceChildren();return}
+  setPlay(false);togglePanel(false);openToc(false);hideEnd();
+  gCh=ci??chOf(cur);
+  const b=book,c=b.chapters[gCh],nc=b.chapters.length,here=new Set(S.mode==='scroll'?[cur]:spreadAt(cur));
+  $('#gHead').textContent=nc>1?c.name:b.name;$('#gSub').textContent=(nc>1?`第 ${gCh+1} / ${nc} 章 · `:'')+`${c.end-c.start+1} 页`;
+  $('#gPrev').hidden=$('#gNext').hidden=nc<2;$('#gPrev').disabled=gCh===0;$('#gNext').disabled=gCh===nc-1;
+  L.dir=S.dir==='rtl'?'rtl':'ltr';
+  // thumbnails are made only for the cells on (or near) screen, two at a time
+  gIo=new IntersectionObserver(es=>{for(const e of es){const k=gQ.indexOf(e.target);if(e.isIntersecting){if(k<0)gQ.push(e.target)}else if(k>=0)gQ.splice(k,1)}pumpThumbs(b)},{root:L,rootMargin:'400px 0px'});
+  L.replaceChildren(...Array.from({length:c.end-c.start+1},(_,k)=>{
+    const i=c.start+k,btn=document.createElement('button');btn.type='button';btn.className='gi'+(here.has(i)?' cur':'');btn.dataset.i=i;btn.setAttribute('aria-label',`第 ${k+1} 页`);
+    const no=document.createElement('span');no.className='gn';no.textContent=k+1;btn.append(no);
+    const u=b.thumbs?.get(i);if(u)btn.prepend(thumbImg(u));else gIo.observe(btn);
+    btn.onclick=()=>{openGrid(false);go(i)};return btn}));
+  L.scrollTop=0;const at=L.querySelector('.cur');if(at)at.scrollIntoView({block:'center'});
+}
+function pumpThumbs(b){
+  while(gBusy<2&&gQ.length){
+    const el=gQ.shift();gIo?.unobserve(el);if(!el.isConnected||book!==b)continue;
+    gBusy++;
+    makeThumb(b,+el.dataset.i).then(u=>{if(u&&el.isConnected&&!el.querySelector('img'))el.prepend(thumbImg(u))}).finally(()=>{gBusy--;pumpThumbs(b)});
+  }
+}
+const thumbImg=u=>{const im=new Image();im.alt='';im.decoding='async';im.src=u;return im};
+// a small JPEG of page i, kept while the book is open
+async function makeThumb(b,i){
+  b.thumbs??=new Map();if(b.thumbs.has(i))return b.thumbs.get(i);
+  let u=null,pic=null,tmp=null;
+  try{
+    const blob=await b.pages[i].get();
+    try{pic=await createImageBitmap(blob)}catch{tmp=URL.createObjectURL(blob);pic=new Image();pic.src=tmp;await pic.decode()}
+    const w=pic.naturalWidth||pic.width,h=pic.naturalHeight||pic.height,k=Math.min(1,240/w,360/h);
+    const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+    const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(pic,0,0,c.width,c.height);
+    const t=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));
+    if(t&&book===b){u=URL.createObjectURL(t);b.thumbs.set(i,u)}
+  }catch{}
+  finally{pic?.close?.();if(tmp)URL.revokeObjectURL(tmp)}
+  return u;
+}
+const dropThumbs=b=>{if(b?.thumbs){for(const u of b.thumbs.values())URL.revokeObjectURL(u);b.thumbs.clear()}};
+$('#gridBtn').onclick=()=>openGrid(true);
+$('#count').onclick=()=>openGrid(true);
+$('#count').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openGrid(true)}};
+$('#gClose').onclick=()=>openGrid(false);
+$('#gPrev').onclick=()=>openGrid(true,gCh-1);
+$('#gNext').onclick=()=>openGrid(true,gCh+1);
 
 /* ---- table of contents ---- */
 function openToc(on){
@@ -812,8 +929,8 @@ document.addEventListener('fullscreenchange',onFs);document.addEventListener('we
 document.addEventListener('keydown',e=>{
   if(!book||e.target.tagName==='INPUT'&&e.target.type!=='range')return;
   const k=e.key;
-  if(k==='Escape'){if($('#toc').classList.contains('on'))openToc(false);else if(endOn)hideEnd();else togglePanel(false);return}
-  if($('#toc').classList.contains('on'))return;
+  if(k==='Escape'){if($('#grid').classList.contains('on'))openGrid(false);else if($('#toc').classList.contains('on'))openToc(false);else if(endOn)hideEnd();else togglePanel(false);return}
+  if($('#toc').classList.contains('on')||$('#grid').classList.contains('on'))return;
   if(k==='ArrowLeft'&&(S.mode!=='scroll'||endOn)){e.preventDefault();goLeft()}
   else if(k==='ArrowRight'&&(S.mode!=='scroll'||endOn)){e.preventDefault();goRight()}
   else if(k===' '||k==='PageDown'){if(endOn&&e.target.tagName==='BUTTON')return;e.preventDefault();next()}
@@ -821,6 +938,7 @@ document.addEventListener('keydown',e=>{
   else if(k==='f'||k==='F')$('#full').click();
   else if(k==='p'||k==='P')$('#play').click();
   else if(k==='t'||k==='T')openToc(true);
+  else if(k==='g'||k==='G')openGrid(true);
 });
 let rzT=0;
 // The pictures are sized by CSS, so a resize (a browser toolbar showing or hiding, entering fullscreen) only
@@ -904,7 +1022,7 @@ async function addToShelf(list){
   let before;try{before=new Set((await getBooks()).map(b=>b.name))}catch{return toast('这个浏览器不能保存书架（可能开着无痕浏览），只能临时看')}
   let added=0,chs=0,upd=0;
   for(const bk of books){
-    try{const n=await enqueue(()=>importBook(bk.name,bk.items,books.length>1?` · 第 ${books.indexOf(bk)+1} / ${books.length} 本`:''));if(n){if(before.has(bk.name))upd++;else added++;chs+=n}}
+    try{const n=await enqueue(()=>importBook(bk.name,bk.items,books.length>1?` · 第 ${books.indexOf(bk)+1} / ${books.length} 本`:'',true,bk.info));if(n){if(before.has(bk.name))upd++;else added++;chs+=n}}
     catch(e){job(null);return toast(e?.name==='QuotaExceededError'?'iPad 给这个 App 的空间不够了，删掉几本书再试':`没加进去：${e?.message||e}`)}
   }
   if(!added&&!upd)return jobDone(books.length>1?'这些书都已经在书架上了':`「${books[0].name}」已经在书架上了`);
@@ -912,7 +1030,7 @@ async function addToShelf(list){
   jobDone([added&&`加入了 ${added} 本书`,upd&&`${upd} 本补了新章节`].filter(Boolean).join('，'));
 }
 // returns how many chapters were added (0: nothing new); fresh:false adds them without the "+N 章" badge
-async function importBook(name,items,tag='',fresh=true){
+async function importBook(name,items,tag='',fresh=true,info=null){
   let rec=(await getBooks()).find(b=>b.name===name)||null;
   const exists=!!rec,old=exists&&fresh,have=new Set(rec?rec.pages.map(dirOf):[]),units=new Map();
   for(const it of items){const k=it.zip?it.path:dirOf(it.path);if(have.has(k))continue;if(!units.has(k))units.set(k,[]);units.get(k).push(it)}
@@ -920,13 +1038,14 @@ async function importBook(name,items,tag='',fresh=true){
   navigator.storage?.persist?.().catch(()=>{});
   const keys=[...units.keys()].sort(coll.compare),label=`${exists?'更新':'加入'}「${name}」`;
   if(!rec)rec={id:newId(),name,n:0,ch:0,size:0,added:Date.now(),last:0,cover:null,chc:{},pages:[],prog:null};
+  if(!rec.info&&info)rec.info=await readInfo(info);
   let saved=exists,done=0;
   for(const k of keys){
     const unit=units.get(k),chName=baseOf(k).replace(ARC,'');
     const step=f=>job(label,(keys.length>1?`${chName} · 第 ${done+1} / ${keys.length} 章`:'正在复制图片')+tag,(done+f)/keys.length);
     step(0);
     let pages=unit;
-    if(unit[0].zip)pages=(await readZip(await unit[0].get(),chName)).filter(e=>!e.zip).map(e=>({path:k+'/'+e.path,get:e.get}));
+    if(unit[0].zip){const es=await readZip(await unit[0].get(),chName);if(!rec.info&&es.info)rec.info=await readInfo(es.info);pages=es.filter(e=>!e.zip).map(e=>({path:k+'/'+e.path,get:e.get}))}
     pages.sort((x,y)=>coll.compare(dirOf(x.path),dirOf(y.path))||coll.compare(baseOf(x.path),baseOf(y.path)));
     if(!pages.length){done++;continue}
     const base=rec.n;let cv=null,size=0;
@@ -944,7 +1063,7 @@ async function importBook(name,items,tag='',fresh=true){
     // keep what the reader saved meanwhile (progress, order); stop if the book was deleted during the import
     const gone=await tx(['books'],'readwrite',t=>new Promise(res=>{const st=t.objectStore('books'),q=st.get(rec.id);q.onsuccess=()=>{const c=q.result;
       if(saved&&!c)return res(true);
-      if(c){rec.prog=c.prog;rec.last=c.last;rec.order=c.order;if(old)rec.fresh=(c.fresh||0)+1;rec.chc={...c.chc,...rec.chc}}
+      if(c){rec.prog=c.prog;rec.last=c.last;rec.order=c.order;rec.info=c.info||rec.info;if(old)rec.fresh=(c.fresh||0)+1;rec.chc={...c.chc,...rec.chc}}
       st.put(rec);res(false)}}));
     if(gone){await delBook(rec.id).catch(()=>{});return done}
     saved=true;done++;
@@ -993,13 +1112,27 @@ async function renderShelf(pre){
     const h=document.createElement('h3');h.textContent=bk.name;
     li.append(cv,more,h);return li}));
   await settle([...sh.querySelectorAll('img')].slice(0,18),250);
+  storageNote(books.length);
   if(intro){sh.classList.remove('hold');setTimeout(()=>sh.classList.remove('enter'),1400)}
+}
+// Safari may clear a site's storage if it goes unused for a while, unless it agreed to keep it ("persistent").
+// Ask once per visit (it decides by itself, no prompt), and say at the bottom of the shelf what it answered.
+let persistAsked=false;
+async function storageNote(count){
+  const el=$('#foot');if(!count||!navigator.storage?.persisted){el.hidden=true;return}
+  let ok=false,used=0;
+  try{ok=await navigator.storage.persisted();if(!ok&&!persistAsked){persistAsked=true;ok=await navigator.storage.persist()}}catch{}
+  try{used=(await navigator.storage.estimate()).usage||0}catch{}
+  el.textContent=(used?`书架占用 ${fmt(used)} · `:'')+(ok?'浏览器已同意长期保存这些书':'浏览器还没同意长期保存：太久不打开这个网页，书可能会被清掉');
+  el.hidden=false;
 }
 function openMenu(bk){
   menuBook=bk;delArm=false;
   const c=$('#bmC');c.replaceChildren(coverImg(bk.cover,bk.name,'m:'+bk.id));
   $('#bmT').textContent=bk.name;
   $('#bmI').textContent=`${bk.ch>1?bk.ch+' 章 · ':''}${bk.n} 页 · ${fmt(bk.size||0)} · ${day(bk.added)}加入`;
+  const ml=metaLine(bk.info);if(ml)$('#bmI').textContent=ml+'\n'+$('#bmI').textContent;$('#bmI').style.whiteSpace='pre-line';
+  $('#bmS').textContent=bk.info?.summary||'';$('#bmS').hidden=!bk.info?.summary;
   $('#bmOpen').textContent=bk.prog?(bk.prog.pct>=100?'再看一遍':'继续阅读'):'开始阅读';
   $('#bmStart').hidden=!bk.prog||bk.prog.pct>=100;
   $('#bmDel').textContent='删除这本书';
@@ -1034,32 +1167,42 @@ function coverImg(blob,name,key,lazy){
   requestAnimationFrame(()=>{if(!im.complete){im.classList.add('fi');const ok=()=>im.classList.add('ld');im.onload=ok;im.onerror=ok}});
   return im;
 }
-// shelf <-> book page: a cross-fade, with the tapped cover flying into the book page's cover (and back)
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 let shelfY=0;
-// shelf <-> book page: the page fades out, the next one is built while it can't be seen, then it fades in while a
-// copy of the tapped cover flies into the book page's cover (and back). Drawn by the app itself: Safari's view
-// transitions draw the new page too high near the top of a tab (where its toolbar sits) and then snap it down,
-// which looked like the page jumping.
+// shelf <-> book page: the page fades out, the next one is built while it can't be seen, then it fades in. Going in,
+// a copy of the tapped cover flies into the book page's cover; coming back it is a plain fade (a cover shrinking
+// back into its card read as the page zooming). Drawn by the app itself: Safari's view transitions draw the new
+// page too high near the top of a tab (where its toolbar sits) and then snap it down, which looked like a jump.
 let flight=null;
+// wait until scrolling and the browser's own bars have stopped moving the page (Safari can grow or shrink its
+// toolbar right after a scroll jump), so the page fades in where it will stay. At most 450ms.
+const steady=()=>new Promise(res=>{
+  const sig=()=>`${innerHeight}|${visualViewport?.height}|${scrollY}`,t0=performance.now();let last=sig(),same=0;
+  const f=()=>{const s=sig();if(s===last)same++;else{last=s;same=0}if(same>=3||performance.now()-t0>450)res();else requestAnimationFrame(f)};
+  requestAnimationFrame(f);
+});
 function morph(fromEl,update,toSel){
   flight?.finish();
-  const pic=fromEl?.querySelector('img,.ph'),r0=fromEl?.getBoundingClientRect();
-  if(!pic||!r0?.width||RM.matches||document.hidden)return update();
-  const st=$('#start'),g=document.createElement('div');
-  g.className='mghost';g.style.cssText=`left:${r0.left}px;top:${r0.top}px;width:${r0.width}px;height:${r0.height}px;border-radius:${getComputedStyle(fromEl).borderRadius}`;
-  const c=pic.cloneNode(true);if(c.tagName==='IMG')c.decoding='sync';g.append(c);document.body.append(g);
-  fromEl.style.visibility='hidden';
+  if(RM.matches||document.hidden)return update();
+  const st=$('#start'),pic=toSel&&fromEl?.querySelector('img,.ph'),r0=pic&&fromEl.getBoundingClientRect();
+  let g=null;
+  if(r0?.width){
+    g=document.createElement('div');
+    g.className='mghost';g.style.cssText=`left:${r0.left}px;top:${r0.top}px;width:${r0.width}px;height:${r0.height}px;border-radius:${getComputedStyle(fromEl).borderRadius}`;
+    const c=pic.cloneNode(true);if(c.tagName==='IMG')c.decoding='sync';g.append(c);document.body.append(g);
+    fromEl.style.visibility='hidden';
+  }
   const out=st.animate([{opacity:1},{opacity:0}],{duration:140,easing:'ease-out',fill:'forwards'});
   return (async()=>{
     // swap only once the old page has faded out: the switch, and any scrolling it does, then can't be seen
-    try{await out.finished.catch(()=>{});await update()}
+    try{await out.finished.catch(()=>{});await update();await steady()}
     finally{
-      fromEl.style.visibility='';
+      if(g)fromEl.style.visibility='';
       // fade back in (always, even if building the page failed) from wherever the fade-out got to, so a quick
       // update doesn't blink
       const o=+getComputedStyle(st).opacity;st.animate([{opacity:o},{opacity:1}],{duration:260,easing:'ease-out'});out.cancel();
     }
+    if(!g)return;
     const to=document.querySelector(toSel()),r1=to?.getBoundingClientRect();
     if(!to||!r1?.width){g.remove();return}
     to.style.visibility='hidden';
@@ -1079,7 +1222,7 @@ async function leaveBook(){
     const card=document.querySelector(`#shelf .cvb[data-id="${CSS.escape(id)}"]`);
     if(card){const r=card.getBoundingClientRect();
       if(r.bottom<=0)scrollBy(0,r.top-16);else if(r.top>=innerHeight)scrollBy(0,r.bottom-innerHeight+16)}
-  },()=>`#shelf .cvb[data-id="${CSS.escape(id)}"]`);
+  },null);
 }
 const settle=(imgs,ms=350)=>Promise.race([Promise.all(imgs.filter(Boolean).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,ms))]);
 function dropCovers(id){for(const[k,im]of coverNodes)if(k.split(':')[1]===id){URL.revokeObjectURL(im.src);coverNodes.delete(k)}}
@@ -1135,6 +1278,8 @@ async function showBook(id){
   const L=layout(shelfItems(rec),rec.name),p=rec.prog,done=new Set(p?.done||[]),chc=rec.chc||{};
   const ci=p?L.chapters.findIndex(c=>p.page>=c.start&&p.page<=c.end):-1,reading=p&&p.pct<100&&ci>=0;
   $('#bT').textContent=rec.name;
+  const ml=metaLine(rec.info),sum=$('#bSum');$('#bMeta').textContent=ml;$('#bMeta').hidden=!ml;
+  sum.textContent=rec.info?.summary||'';sum.hidden=!rec.info?.summary;sum.classList.remove('open');sum.onclick=()=>sum.classList.toggle('open');
   $('#bCv').replaceChildren(coverImg(rec.cover,rec.name,'h:'+id));
   const amb=showAmbient(id,$('#bCv img'));
   const go=$('#bGo');
