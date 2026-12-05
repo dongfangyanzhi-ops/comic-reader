@@ -1182,22 +1182,69 @@ function radii(el,sx,sy){
 }
 const shadowOf=(el,s)=>{const v=getComputedStyle(el).boxShadow;return!v||v==='none'?'none':v.replace(/(-?\d*\.?\d+)px/g,(_,n)=>`${n/s}px`)};
 const mk=(t,c)=>{const e=document.createElement(t);e.className=c;return e};
+// ?debug: record every frame of each shelf <-> book switch (scroll, viewport, where the covers and the flying copy
+// are), so a jump seen on the iPad can be read as numbers. A small panel offers to copy the record.
+const DBG=/[?&]debug\b/.test(location.search);let dbg=null;const dbgLog=[];
+const R4=el=>{const r=el?.isConnected&&el.getBoundingClientRect();return r?[r.left,r.top,r.width,r.height].map(Math.round):null};
+function dbgStart(kind,fromEl,target){
+  if(!DBG)return;dbgEnd(true);
+  const rec={kind,at:new Date().toTimeString().slice(0,8),sinceScroll:Math.round(performance.now()-lastScroll),frames:[]},t0=performance.now();
+  dbg={rec,run:true};const d=dbg;
+  const tick=()=>{if(!d.run)return;const vv=visualViewport;
+    rec.frames.push({t:Math.round(performance.now()-t0),y:Math.round(scrollY*10)/10,ih:innerHeight,vv:vv?[vv.offsetTop,vv.pageTop,vv.height].map(v=>Math.round(v*10)/10):null,
+      from:R4(fromEl),ghost:R4(document.querySelector('.mghost')),to:target?R4(document.querySelector(target())):null,book:!$('#vBook').hidden,veil:+(getComputedStyle(document.querySelector('.veil')||document.body).opacity)});
+    requestAnimationFrame(tick)};
+  tick();
+}
+function dbgEnd(now){
+  if(!dbg)return;const d=dbg;dbg=null;
+  setTimeout(()=>{d.run=false;dbgLog.push(d.rec);if(dbgLog.length>6)dbgLog.shift();dbgPanel()},now?0:300);
+}
+function dbgPanel(){
+  let p=$('#dbg');
+  if(!p){p=mk('div','');p.id='dbg';p.style.cssText='position:fixed;left:8px;bottom:8px;z-index:20;background:#222;color:#fff;font:13px/1.4 -apple-system,sans-serif;padding:8px 10px;border-radius:10px;display:flex;gap:8px;align-items:center';
+    const b=mk('button','');b.textContent='复制记录';b.style.cssText='padding:6px 10px;border-radius:8px;border:0;background:#e0301e;color:#fff';
+    b.onclick=()=>{const txt=JSON.stringify({ua:navigator.userAgent,dpr:devicePixelRatio,log:dbgLog});
+      (navigator.clipboard?.writeText(txt)||Promise.reject()).then(()=>toast('已复制，粘贴发给 Claude'),()=>{const ta=mk('textarea','');ta.value=txt;document.body.append(ta);ta.select();document.execCommand('copy');ta.remove();toast('已复制')})};
+    const sp=mk('span','');p.append(sp,b);document.body.append(p)}
+  p.firstChild.textContent=`记录了 ${dbgLog.length} 次切换`;
+}
 const EASE='cubic-bezier(.2,.8,.2,1)',FLY=420;
 const boxOf=el=>{const r=el?.getBoundingClientRect();return r?.width?{left:r.left,top:r.top,width:r.width,height:r.height}:null};
 // predict(): where the cover will be (viewport box) or null, may be async. update(): switches the page.
 // target(): selector of the cover on the new page.
+// When was the page last scrolled. Right after a swipe it keeps gliding, and at either end it springs back: a cover
+// tapped then is still moving, so a copy put where it was a moment ago would drift away from the shelf under it.
+let lastScroll=-1e9;
+addEventListener('scroll',()=>{lastScroll=performance.now()},{passive:true});
+const shelfMoving=()=>performance.now()-lastScroll<160||scrollY<0||scrollY>document.documentElement.scrollHeight-innerHeight+1;
+// no cover to fly (or the shelf is still moving): just the sheet fading in and out over the switch
+function fadeSwap(update,why){
+  const me={dead:false};mo=me;const veil=mk('div','veil');document.body.append(veil);
+  me.stop=()=>{me.dead=true;veil.remove();if(mo===me)mo=null;dbgEnd()};
+  dbgStart('fade:'+why,null,null);
+  const vin=veil.animate([{opacity:0},{opacity:1}],{duration:140,easing:'ease-out',fill:'forwards'});
+  return (async()=>{
+    try{await vin.finished.catch(()=>{});await update()}catch(e){me.stop();throw e}
+    if(me.dead)return;
+    const out=veil.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-out',fill:'forwards'});vin.cancel();
+    await out.finished.catch(()=>{});if(!me.dead)me.stop();
+  })();
+}
 function morph(fromEl,{predict,update,target}){
   mo?.stop();
+  if(RM.matches||document.hidden)return update();
   const pic=fromEl?.querySelector('img,.ph'),r0=boxOf(fromEl);
-  if(RM.matches||document.hidden||!pic||!r0||r0.top+r0.height<=0||r0.top>=innerHeight)return update();
-  const me={dead:false,hidden:[fromEl]};mo=me;
+  if(!pic||!r0||r0.top+r0.height<=0||r0.top>=innerHeight)return fadeSwap(update,'offscreen');
+  if(fromEl.closest('#vShelf')&&shelfMoving())return fadeSwap(update,'moving');
+  const me={dead:false,hidden:[fromEl]};mo=me;dbgStart('fly',fromEl,target);
   const veil=mk('div','veil'),g=mk('div','mghost'),sa=mk('i','msh'),sb=mk('i','msh'),box=mk('div','mpic'),sp=mk('i','mspine');
   g.style.cssText=`left:${r0.left}px;top:${r0.top}px;width:${r0.width}px;height:${r0.height}px`;
   const rs=radii(fromEl,1,1),fromCard=fromEl.classList.contains('cvb');
   sa.style.cssText=`box-shadow:${shadowOf(fromEl,1)};border-radius:${rs}`;sb.style.opacity=0;box.style.borderRadius=rs;sp.style.opacity=fromCard?1:0;
   const c=pic.cloneNode(true);if(c.tagName==='IMG')c.decoding='sync';box.append(c,sp);g.append(sa,sb,box);
   document.body.append(veil,g);fromEl.style.visibility='hidden';
-  me.stop=()=>{me.dead=true;g.remove();veil.remove();for(const e of me.hidden)e.style.visibility='';if(mo===me)mo=null};
+  me.stop=()=>{me.dead=true;g.remove();veil.remove();for(const e of me.hidden)e.style.visibility='';if(mo===me)mo=null;dbgEnd()};
   const veilIn=veil.animate([{opacity:0},{opacity:1}],{duration:140,easing:'ease-out',fill:'forwards'});
   let fly=null,t0=0,aim=null;
   // fly to box r. The first launch also blends the looks; a later one (the guess was off) only changes course.
