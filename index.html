@@ -80,7 +80,7 @@ body.dragging{cursor:grabbing}
 .cvb .ph{position:absolute;inset:0;display:grid;place-items:center;padding:16px;font-weight:800;font-size:18px;line-height:1.3;text-align:center;color:var(--ink);overflow-wrap:anywhere}
 .pbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(0,0,0,.35)}.pbar i{display:block;height:100%;background:var(--red)}
 .done-tag{position:absolute;left:8px;bottom:12px;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
-.more{position:absolute;top:7px;right:7px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.more{position:absolute;top:7px;right:7px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
 .bk h3{font-size:14.5px;font-weight:650;letter-spacing:.01em;line-height:1.4;margin:13px 2px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .sec{margin-top:40px;border-top:1px solid var(--line);padding-top:14px}
 .sec summary{font-weight:650;cursor:pointer;min-height:40px;display:flex;align-items:center}
@@ -105,8 +105,8 @@ body.dragging{cursor:grabbing}
 .btn.ghost{border-color:var(--line);display:inline-flex;align-items:center;gap:6px}.btn.ghost svg{width:16px;height:16px}.btn.ghost.on{border-color:var(--red);color:var(--red)}
 .back{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 12px 0 4px;margin:0 0 6px -6px;border:0;border-radius:10px;background:none;color:var(--ink);font-size:16px;font-weight:600;cursor:pointer}.back svg{width:22px;height:22px}
 #vBook{position:relative;isolation:isolate}
-.amb{position:absolute;z-index:-1;left:50%;width:100vw;top:-220px;height:820px;transform:translateX(-50%);background:center/cover no-repeat;filter:blur(80px) saturate(1.5);opacity:.5;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent);pointer-events:none;transition:opacity .5s}
-@media (prefers-color-scheme:light){.amb{opacity:.3}}
+.amb{position:absolute;z-index:-1;left:50%;width:100vw;top:-220px;height:820px;transform:translateX(-50%);background:center/100% 100% no-repeat;opacity:0;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent);pointer-events:none;transition:opacity .5s}.amb.on{opacity:.5}
+@media (prefers-color-scheme:light){.amb.on{opacity:.3}}
 .bhero{display:flex;gap:clamp(18px,3.4vw,40px);align-items:flex-end;margin:10px 0 44px}
 .bcv{position:relative;flex:none;width:clamp(120px,21vw,230px);aspect-ratio:2/3;border-radius:4px 10px 10px 4px;overflow:hidden;background:var(--card);box-shadow:0 0 0 1px var(--line),0 18px 34px -18px rgba(0,0,0,.65)}
 .bcv img{width:100%;height:100%;object-fit:cover;display:block}
@@ -226,7 +226,8 @@ body:has(#job.on) #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
       <label class="pvsw" id="pvSw" title="隐私模式：封面打码"><svg><use href="#i-lock"/></svg><input class="sw" type="checkbox" id="pvOn" role="switch" aria-label="隐私模式"></label>
       <button class="add" id="add" type="button" aria-label="加入书" aria-haspopup="menu" aria-expanded="false"><svg><use href="#i-plus"/></svg></button>
       <div class="pop" id="addMenu" role="menu" hidden>
-        <button type="button" role="menuitem" id="addFiles"><svg><use href="#i-folder"/></svg><span><b>文件</b></span></button>
+        <button type="button" role="menuitem" id="addDir"><svg><use href="#i-folder"/></svg><span><b>文件夹</b></span></button>
+        <button type="button" role="menuitem" id="addZip"><svg><use href="#i-zip"/></svg><span><b>压缩包</b></span></button>
         <button type="button" role="menuitem" id="addGh"><svg><use href="#i-sync"/></svg><span><b>云端同步</b></span></button>
       </div>
     </div>
@@ -269,7 +270,8 @@ body:has(#job.on) #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
   <h2 class="ch2">章节</h2>
   <ul class="shelf chs" id="chs"></ul>
 </section>
-  <input type="file" id="inFiles" multiple accept="image/*,.heic,.heif,.webp,.avif,.zip,.cbz,application/zip" hidden>
+  <input type="file" id="inAddDir" webkitdirectory multiple hidden>
+  <input type="file" id="inAddZip" multiple accept=".zip,.cbz,application/zip,image/*,.heic,.heif,.webp,.avif" hidden>
 </main>
 <div id="bm" hidden>
   <div class="bmbox" role="dialog" aria-label="这本书">
@@ -945,6 +947,7 @@ async function renderShelf(){
     if(bk.prog?.pct>=100&&!bk.fresh){const t=document.createElement('span');t.className='done-tag';t.textContent='读完';cv.append(t)}
     if(bk.fresh){const t=document.createElement('span');t.className='newb';t.textContent=`+${bk.fresh} 章`;cv.append(t)}
     cv.onclick=()=>bk.ch>1?enterBook(bk.id,cv):openShelf(bk.id);
+    if(bk.ch>1)cv.onpointerdown=()=>prefetchBook(bk.id);
     const more=document.createElement('button');more.type='button';more.className='more';more.textContent='⋯';more.setAttribute('aria-label',`${bk.name} 的选项`);more.onclick=()=>openMenu(bk);
     const h=document.createElement('h3');h.textContent=bk.name;
     li.append(cv,more,h);return li}));
@@ -981,10 +984,10 @@ function renderView(){if(view==='book'&&viewId)return showBook(viewId);showView(
 // Each cover spot (shelf card, book header, chapter card, menu) keeps one <img> that stays loaded and is moved
 // into every re-render, so leaving a book never blanks the covers while they are fetched and decoded again.
 const coverNodes=new Map();let firstShelf=true;
-function coverImg(blob,name,key){
+function coverImg(blob,name,key,lazy){
   if(coverNodes.has(key))return coverNodes.get(key);
   if(!blob){const d=document.createElement('div');d.className='ph';d.textContent=name;return d}
-  const im=new Image();im.alt='';im.decoding='async';im.src=URL.createObjectURL(blob);coverNodes.set(key,im);
+  const im=new Image();im.alt='';im.decoding='async';if(lazy)im.loading='lazy';im.src=URL.createObjectURL(blob);coverNodes.set(key,im);
   // a cover still loading a frame after it is shown fades in; one that is ready just appears (no flash)
   requestAnimationFrame(()=>{if(!im.complete){im.classList.add('fi');const ok=()=>im.classList.add('ld');im.onload=ok;im.onerror=ok}});
   return im;
@@ -1008,8 +1011,52 @@ function leaveBook(){
 }
 const settle=(imgs,ms=350)=>Promise.race([Promise.all(imgs.filter(Boolean).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,ms))]);
 function dropCovers(id){for(const[k,im]of coverNodes)if(k.split(':')[1]===id){URL.revokeObjectURL(im.src);coverNodes.delete(k)}}
+// Tapping a book starts reading its record and decoding its covers on touch-down, ~100ms before the click,
+// so the page is ready by the time the cover starts flying instead of holding the animation back.
+const preBook=new Map();
+function prefetchBook(id){
+  if(!preBook.has(id)){
+    preBook.set(id,getBook(id).then(rec=>{if(rec)warmBook(rec);return rec}).catch(()=>null));
+    setTimeout(()=>preBook.delete(id),4000);
+  }
+  return preBook.get(id);
+}
+function warmBook(rec){
+  const hc=coverImg(rec.cover,rec.name,'h:'+rec.id);if(hc.tagName==='IMG')ambient(rec.id,hc);
+  const L=layout(shelfItems(rec),rec.name),chc=rec.chc||{};
+  for(const c of L.chapters.slice(0,12)){const path=L.pages[c.start].path;if(chc[path])coverImg(chc[path],c.name,`c:${rec.id}:${path}`)}
+}
+// The glow behind the book header: the cover shrunk to 6×9 pixels, made more colourful, then scaled back up in
+// steps (each step smooths it), so it looks like a heavy blur without asking the GPU to blur anything.
+const ambs=new Map();
+function ambient(id,img){
+  if(!ambs.has(id))ambs.set(id,new Promise(res=>{
+    const make=()=>{try{
+      let c=document.createElement('canvas');c.width=6;c.height=9;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,0,0,6,9);
+      const d=x.getImageData(0,0,6,9),a=d.data;
+      for(let i=0;i<a.length;i+=4){const l=.2126*a[i]+.7152*a[i+1]+.0722*a[i+2];for(let k=0;k<3;k++)a[i+k]=l+(a[i+k]-l)*1.5}
+      x.putImageData(d,0,0);
+      for(const[w,h]of[[12,18],[24,36],[48,72]]){const n=document.createElement('canvas');n.width=w;n.height=h;const y=n.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(c,0,0,w,h);c=n}
+      res(c.toDataURL('image/png'));
+    }catch{res(null)}};
+    img.complete&&img.naturalWidth?make():(img.addEventListener('load',make,{once:true}),img.addEventListener('error',()=>res(null),{once:true}));
+  }));
+  return ambs.get(id);
+}
+async function showAmbient(id,img){
+  const el=$('#bAmb');
+  if(!img){el.classList.remove('on');el.style.backgroundImage='none';return}
+  const p=ambient(id,img);let u,ready=false;
+  const put=()=>{if(u){el.style.backgroundImage=`url("${u}")`;el.classList.add('on')}else el.classList.remove('on')};
+  // ready within a frame (cached or prefetched): it comes in with the page; otherwise it fades in when it is
+  await Promise.race([p.then(v=>{u=v;ready=true}),new Promise(r=>setTimeout(r,16))]);
+  if(ready)return put();
+  el.classList.remove('on');
+  p.then(v=>{u=v;if(viewId===id&&view==='book')put()});
+}
 async function showBook(id){
-  let rec;try{rec=await getBook(id)}catch{}
+  let rec;const pre=preBook.get(id);preBook.delete(id);
+  try{rec=(pre&&await pre)||await getBook(id)}catch{}
   if(!rec){viewId=null;return renderView()}
   if(rec.fresh)seen(id);
   const my=++bookSeq,switching=view!=='book'||viewId!==id;viewId=id;showView('book');if(switching)scrollTo(0,0);
@@ -1017,7 +1064,7 @@ async function showBook(id){
   const ci=p?L.chapters.findIndex(c=>p.page>=c.start&&p.page<=c.end):-1,reading=p&&p.pct<100&&ci>=0;
   $('#bT').textContent=rec.name;
   $('#bCv').replaceChildren(coverImg(rec.cover,rec.name,'h:'+id));
-  const hc=$('#bCv img');$('#bAmb').style.backgroundImage=hc?`url("${hc.src}")`:'none';
+  const amb=showAmbient(id,$('#bCv img'));
   const go=$('#bGo');
   if(reading){const c=L.chapters[ci];go.textContent=`继续阅读：${c.name} 第 ${p.page-c.start+1} 页`;go.onclick=()=>openShelf(id)}
   else{go.textContent=p?'从第一章再看一遍':'从第一章开始看';go.onclick=()=>openShelf(id,{fromStart:true})}
@@ -1029,7 +1076,7 @@ async function showBook(id){
     const li=document.createElement('li');li.className='bk';li.style.setProperty('--i',k);
     const path=L.pages[c.start].path,len=c.end-c.start+1;
     const cv=document.createElement('button');cv.type='button';cv.className='cvb'+(reading&&k===ci?' cur':'');cv.dataset.path=path;cv.setAttribute('aria-label',`打开 ${c.name}`);
-    cv.append(coverImg(chc[path],c.name,`c:${id}:${path}`));
+    cv.append(coverImg(chc[path],c.name,`c:${id}:${path}`,k>=12));
     const no=document.createElement('span');no.className='chno';no.textContent=k+1;cv.append(no);
     let meta=`${len} 页`;
     if(reading&&k===ci){const r=p.page-c.start+1;meta=`正在看 · 第 ${r} / ${len} 页`;const pb=document.createElement('div');pb.className='pbar';const i=document.createElement('i');i.style.width=Math.round(r/len*100)+'%';pb.append(i);cv.append(pb)}
@@ -1039,7 +1086,7 @@ async function showBook(id){
     cv.setAttribute('aria-label',`${c.name}，${meta}`);
     li.append(cv,h);return li}));
   // let the covers on screen decode first (briefly), so the page shows up whole instead of filling in
-  await settle([$('#bCv img'),...[...chs.querySelectorAll('img')].slice(0,18)]);
+  await Promise.all([amb,settle([$('#bCv img'),...[...chs.querySelectorAll('img')].slice(0,8)],150)]);
   fillChapterCovers(rec,L,my);
 }
 // books added before chapter covers existed get theirs here, one at a time, and keep them
@@ -1230,19 +1277,22 @@ $('#ghOff').onclick=()=>{G.token='';saveG();$('#ghOff').hidden=true;$('#ghTok').
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#gh').hidden)$('#gh').hidden=true});
 
 /* ---- start screen wiring ---- */
-const inF=$('#inFiles');
-// One "+" with two choices. 文件: pick any mix of zips / cbz / pictures at once; parseFiles works out what each is
-// (a whole book, one chapter, or a pica-cli package of 书名/章节.zip).
+const inAD=$('#inAddDir'),inAZ=$('#inAddZip');
+// One "+" with three choices. 文件夹: a folder of pictures (subfolders = chapters). 压缩包: any mix of zips / cbz /
+// pictures at once; parseFiles works out what each is (a whole book, one chapter, or a pica-cli 书名/章节.zip package).
 function closeAdd(){$('#addMenu').hidden=true;$('#add').setAttribute('aria-expanded','false')}
 $('#add').onclick=e=>{
   e.stopPropagation();
   const m=$('#addMenu'),open=m.hidden;m.hidden=!open;$('#add').setAttribute('aria-expanded',String(open));
-  if(open)$('#addFiles').focus({preventScroll:true});
+  if(open)$('#addMenu button:not([hidden])').focus({preventScroll:true});
 };
 document.addEventListener('click',e=>{if(!$('#addMenu').hidden&&!e.target.closest('#addMenu'))closeAdd()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAdd()});
-$('#addFiles').onclick=()=>{closeAdd();inF.click()};
-inF.onchange=()=>{const f=[...inF.files];inF.value='';if(f.length)addToShelf(f)};
+if(!('webkitdirectory' in inAD))$('#addDir').hidden=true;
+$('#addDir').onclick=()=>{closeAdd();inAD.click()};
+inAD.onchange=()=>{const f=[...inAD.files];inAD.value='';if(!f.length)return toast('这个文件夹里没有读到文件，试试把文件夹压缩成 zip，再点 ＋ 选“压缩包”');addToShelf(f)};
+$('#addZip').onclick=()=>{closeAdd();inAZ.click()};
+inAZ.onchange=()=>{const f=[...inAZ.files];inAZ.value='';if(f.length)addToShelf(f)};
 const startEl=$('#start');
 ['dragenter','dragover'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();if(!book)startEl.classList.add('over')}));
 ['dragleave','drop'].forEach(t=>document.addEventListener(t,e=>{if(t==='dragleave'&&e.relatedTarget)return;startEl.classList.remove('over')}));
