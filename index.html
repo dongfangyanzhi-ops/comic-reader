@@ -73,7 +73,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:900;lett
 .shelf.enter>li{animation:cardIn .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(min(var(--i),16)*35ms)}.shelf.enter.hold>li{animation-play-state:paused}
 .shelf{-webkit-user-select:none;user-select:none}
 #shelf>li.lift{opacity:.28}#shelf>li.lift .cvb{outline:2px dashed var(--mute);outline-offset:3px}
-.ghost{position:fixed;z-index:20;margin:0;pointer-events:none;list-style:none;will-change:transform}
+.ghost{position:absolute;z-index:20;margin:0;pointer-events:none;list-style:none;will-change:transform}
 .ghost .cvb{box-shadow:0 0 0 1px var(--line),0 30px 50px -18px rgba(0,0,0,.7);transform:scale(1.06) rotate(-2deg);transition:transform .2s;animation:lift .22s cubic-bezier(.2,.8,.2,1)}
 @keyframes lift{from{transform:none}}
 .ghost.drop{transition:transform .2s cubic-bezier(.2,.8,.2,1)}.ghost.drop .cvb{transform:none}.ghost .more{display:none}
@@ -106,8 +106,10 @@ body.dragging{cursor:grabbing}
 .bmc{flex:none;width:64px;aspect-ratio:2/3;border-radius:3px 6px 6px 3px;overflow:hidden;background:var(--card);box-shadow:0 0 0 1px var(--line)}.bmc img{width:100%;height:100%;object-fit:cover;display:block}
 .btn.ghost{border-color:var(--line);display:inline-flex;align-items:center;gap:6px}.btn.ghost svg{width:16px;height:16px}.btn.ghost.on{border-color:var(--red);color:var(--red)}
 .back{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 12px 0 4px;margin:0 0 6px -6px;border:0;border-radius:10px;background:none;color:var(--ink);font-size:16px;font-weight:600;cursor:pointer}.back svg{width:22px;height:22px}
-/* the book page lies over the shelf with its own scrolling, so the shelf never scrolls or moves under it */
-#vBook{position:fixed;inset:0;z-index:2;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--bg)}#vBook[hidden]{display:none}
+/* the book page lies over the shelf with its own scrolling, so the shelf never scrolls or moves under it. It is
+   placed in the page (absolute, at the scroll position, one screen tall), not fixed to the screen: near the top of a
+   Safari tab, fixed layers are drawn a little higher than the page, so anything flying between the two drifted */
+#vBook{position:absolute;left:0;right:0;top:0;height:100vh;z-index:2;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--bg)}#vBook[hidden]{display:none}
 .bwrap{position:relative;isolation:isolate;max-width:1180px;margin:0 auto;min-height:calc(100% + 1px);padding:calc(clamp(18px,4vw,44px) + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(4vw,16px,env(safe-area-inset-left))}
 .amb{position:absolute;z-index:-1;left:50%;width:100vw;top:-220px;height:820px;transform:translateX(-50%);background:center/100% 100% no-repeat;opacity:0;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent);pointer-events:none;transition:opacity .5s}.amb.on{opacity:.5}
 @media (prefers-color-scheme:light){.amb.on{opacity:.3}}
@@ -195,7 +197,7 @@ body.blurcv .cvb img,body.blurcv .bcv img,body.blurcv .bmc img{filter:blur(18px)
 #job.spin .jbar i{width:30%;transform:none;animation:indet 1.1s ease-in-out infinite}@keyframes indet{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
 .newb{position:absolute;left:12px;top:8px;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.3)}
 /* the cover that flies between the shelf and the book page (drawn by the app, not by a view transition) */
-.mghost{position:fixed;z-index:4;margin:0;pointer-events:none;transform-origin:0 0;will-change:transform}
+.mghost{position:absolute;z-index:4;margin:0;pointer-events:none;transform-origin:0 0;will-change:transform}
 .mghost .msh{position:absolute;inset:0}
 .mpic{position:absolute;inset:0;overflow:hidden;background:var(--card)}
 .mpic img{width:100%;height:100%;object-fit:cover;display:block}
@@ -1152,7 +1154,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#bm').hidden)cl
 /* ---- book page: the chapters of one book, each with its first picture as cover ---- */
 let view='shelf',viewId=null,bookSeq=0;
 // the shelf stays laid out (and where it was scrolled to) under the book page; it only stops taking taps and focus
-function showView(v){view=v;$('#vBook').hidden=v!=='book';$('#vShelf').inert=v==='book';if(v==='shelf')setTimeout(reloadIfIdle,600)}
+// keep the book page exactly over what the screen shows of the page
+function pinBook(){const v=$('#vBook');v.style.top=Math.max(0,scrollY)+'px';v.style.height=innerHeight+'px'}
+addEventListener('resize',()=>{if(view==='book')pinBook()});
+addEventListener('scroll',()=>{if(view==='book')pinBook()},{passive:true});
+function showView(v){if(v==='book')pinBook();view=v;$('#vBook').hidden=v!=='book';$('#vShelf').inert=v==='book';if(v==='shelf')setTimeout(reloadIfIdle,600)}
 let newVersion=false;
 function reloadIfIdle(){if(newVersion&&!book&&view==='shelf'&&!syncing&&!drag&&!mo&&$('#bm').hidden&&$('#job').hidden)location.reload()}
 // keep: leave the books where they are on the shelf (coming back from reading), see renderShelf
@@ -1211,6 +1217,9 @@ function dbgPanel(){
 }
 const EASE='cubic-bezier(.2,.8,.2,1)',FLY=420;
 const boxOf=el=>{const r=el?.getBoundingClientRect();return r?.width?{left:r.left,top:r.top,width:r.width,height:r.height}:null};
+// the same box in page coordinates (where it is in the document): the flying copy is placed in the page, like the
+// covers it flies between, so Safari draws them all the same way
+const pageBox=el=>{const b=boxOf(el);if(b){b.left+=scrollX;b.top+=scrollY}return b};
 // predict(): where the cover will be (viewport box) or null, may be async. update(): switches the page.
 // target(): selector of the cover on the new page.
 // When was the page last scrolled. Right after a swipe it keeps gliding, and at either end it springs back: a cover
@@ -1234,8 +1243,9 @@ function fadeSwap(update,why){
 function morph(fromEl,{predict,update,target}){
   mo?.stop();
   if(RM.matches||document.hidden)return update();
-  const pic=fromEl?.querySelector('img,.ph'),r0=boxOf(fromEl);
-  if(!pic||!r0||r0.top+r0.height<=0||r0.top>=innerHeight)return fadeSwap(update,'offscreen');
+  const pic=fromEl?.querySelector('img,.ph'),v0=boxOf(fromEl);
+  if(!pic||!v0||v0.top+v0.height<=0||v0.top>=innerHeight)return fadeSwap(update,'offscreen');
+  const r0=pageBox(fromEl);
   if(fromEl.closest('#vShelf')&&shelfMoving())return fadeSwap(update,'moving');
   const me={dead:false,hidden:[fromEl]};mo=me;dbgStart('fly',fromEl,target);
   const veil=mk('div','veil'),g=mk('div','mghost'),sa=mk('i','msh'),sb=mk('i','msh'),box=mk('div','mpic'),sp=mk('i','mspine');
@@ -1269,7 +1279,7 @@ function morph(fromEl,{predict,update,target}){
     catch(e){me.stop();throw e}
     done=true;if(me.dead)return;
     fromEl.style.visibility='';
-    const to=document.querySelector(target()),ra=boxOf(to);
+    const to=document.querySelector(target()),ra=pageBox(to);
     if(ra){
       to.style.visibility='hidden';me.hidden.push(to);
       if(!fly)launch(ra,to);
@@ -1283,9 +1293,9 @@ function morph(fromEl,{predict,update,target}){
 // where the book page shows its cover: lay the (hidden) page out for a moment and look; nothing is drawn in between,
 // and since it is a layer of its own this doesn't touch the shelf or its scrolling
 function bookCoverAt(){
-  const v=$('#vBook');if(!v.hidden)return boxOf($('#bCv'));
-  v.style.visibility='hidden';v.hidden=false;
-  try{return boxOf($('#bCv'))}finally{v.hidden=true;v.style.visibility=''}
+  const v=$('#vBook');if(!v.hidden)return pageBox($('#bCv'));
+  pinBook();v.style.visibility='hidden';v.hidden=false;
+  try{return pageBox($('#bCv'))}finally{v.hidden=true;v.style.visibility=''}
 }
 function enterBook(id,from){return morph(from,{predict:bookCoverAt,update:()=>showBook(id),target:()=>'#bCv'})}
 function leaveBook(){
@@ -1301,8 +1311,8 @@ function leaveBook(){
       const card=$(sel);if(!card)return null;
       // only if it is off screen (new books came in meanwhile and pushed it down): bring it in, still hidden
       const r=card.getBoundingClientRect();
-      if(r.bottom<=0)scrollBy(0,r.top-16);else if(r.top>=innerHeight)scrollBy(0,r.bottom-innerHeight+16);
-      return boxOf(card);
+      if(r.bottom<=0||r.top>=innerHeight){scrollBy(0,r.bottom<=0?r.top-16:r.bottom-innerHeight+16);pinBook()}
+      return pageBox(card);
     },
     async update(){
       if(!built)built=renderShelf(null,true);
@@ -1421,12 +1431,12 @@ function startDrag(){
   const d=drag;if(!d||d.on)return;
   d.on=true;clearTimeout(d.t);closeAdd();
   const r=d.li.getBoundingClientRect();d.ox=d.px-r.left;d.oy=d.py-r.top;
-  const g=d.li.cloneNode(true);g.classList.add('ghost');g.style.width=r.width+'px';g.style.left=r.left+'px';g.style.top=r.top+'px';
+  const g=d.li.cloneNode(true);g.classList.add('ghost');g.style.width=r.width+'px';g.style.left=r.left+scrollX+'px';g.style.top=r.top+scrollY+'px';
   g.querySelectorAll('img').forEach(im=>im.classList.add('ld'));
   document.body.append(g);d.g=g;d.li.classList.add('lift');document.body.classList.add('dragging');
   moveGhost();autoScroll();
 }
-function moveGhost(){const d=drag;d.g.style.transform=`translate3d(${d.px-d.ox-parseFloat(d.g.style.left)}px,${d.py-d.oy-parseFloat(d.g.style.top)}px,0)`}
+function moveGhost(){const d=drag;d.g.style.transform=`translate3d(${d.px+scrollX-d.ox-parseFloat(d.g.style.left)}px,${d.py+scrollY-d.oy-parseFloat(d.g.style.top)}px,0)`}
 // FLIP: note where every card is, move the lifted one in the list, then slide the others from old to new spots
 function placeAt(target){
   const items=[...shelfEl.children],from=items.indexOf(drag.li),to=items.indexOf(target);
@@ -1480,7 +1490,7 @@ function endDrag(e){
   justDragged=true;setTimeout(()=>justDragged=false,350);
   document.body.classList.remove('dragging');
   const r=d.li.getBoundingClientRect();
-  d.g.classList.add('drop');d.g.style.transform=`translate3d(${r.left-parseFloat(d.g.style.left)}px,${r.top-parseFloat(d.g.style.top)}px,0)`;
+  d.g.classList.add('drop');d.g.style.transform=`translate3d(${r.left+scrollX-parseFloat(d.g.style.left)}px,${r.top+scrollY-parseFloat(d.g.style.top)}px,0)`;
   setTimeout(()=>{d.g.remove();d.li.classList.remove('lift')},RM.matches?0:210);
   const ids=[...shelfEl.children].map(li=>li.dataset.id);
   tx(['books'],'readwrite',t=>{const s=t.objectStore('books');ids.forEach((id,i)=>{const q=s.get(id);q.onsuccess=()=>{const v=q.result;if(v&&v.order!==i){v.order=i;s.put(v)}}})}).catch(()=>toast('排序没有保存上'));
