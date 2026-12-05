@@ -4,8 +4,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0d0d0e",
-  "theme_color": "#0d0d0e",
+  "background_color": "#141416",
+  "theme_color": "#141416",
   "icons": [
     {
       "src": "seal-192.png",

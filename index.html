@@ -7,7 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="漫画">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0d0d0e">
+<!-- the top band iPad paints before the page has drawn: same colour as the page, so there is no strip -->
+<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141416" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="seal-180.png">
 <link rel="icon" type="image/png" sizes="64x64" href="seal-64.png">
@@ -69,7 +71,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:900;lett
 .cvb::before{content:"";position:absolute;top:0;bottom:0;left:9px;width:1px;background:rgba(255,255,255,.22);z-index:1;pointer-events:none}
 .cvb img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}
 .cvb img.fi,.bcv img.fi,.bmc img.fi{opacity:0;transition:opacity .35s}.cvb img.fi.ld,.bcv img.fi.ld,.bmc img.fi.ld{opacity:1}
-.shelf.enter>li{animation:cardIn .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(min(var(--i),16)*35ms)}
+.shelf.enter>li{animation:cardIn .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(min(var(--i),16)*35ms)}.shelf.enter.hold>li{animation-play-state:paused}
 .shelf{-webkit-user-select:none;user-select:none}
 #shelf>li.lift{opacity:.28}#shelf>li.lift .cvb{outline:2px dashed var(--mute);outline-offset:3px}
 .ghost{position:fixed;z-index:20;margin:0;pointer-events:none;list-style:none;will-change:transform}
@@ -958,7 +960,9 @@ async function renderShelf(){
   const manual=books.some(b=>b.order!=null);
   books.sort(manual?(a,b)=>(a.order??-1)-(b.order??-1)||b.added-a.added:(a,b)=>(b.last||b.added)-(a.last||a.added));
   $('#empty').hidden=books.length>0;
-  const sh=$('#shelf');if(firstShelf&&books.length){firstShelf=false;sh.classList.add('enter');setTimeout(()=>sh.classList.remove('enter'),1400)}
+  // on opening the app the cards fly in, but only once their covers are decoded (at most 250ms): decoding while
+  // they move is what made the start stutter
+  const sh=$('#shelf'),intro=firstShelf&&books.length>0;if(intro){firstShelf=false;sh.classList.add('enter','hold')}
   sh.replaceChildren(...books.map((bk,k)=>{
     const li=document.createElement('li');li.className='bk';li.dataset.id=bk.id;li.style.setProperty('--i',k);
     const cv=document.createElement('button');cv.type='button';cv.className='cvb';cv.dataset.id=bk.id;cv.setAttribute('aria-label',`${bk.name}，${progText(bk)}`);cv.append(coverImg(bk.cover,bk.name,'s:'+bk.id));
@@ -971,6 +975,7 @@ async function renderShelf(){
     const h=document.createElement('h3');h.textContent=bk.name;
     li.append(cv,more,h);return li}));
   await settle([...sh.querySelectorAll('img')].slice(0,18),250);
+  if(intro){sh.classList.remove('hold');setTimeout(()=>sh.classList.remove('enter'),1400)}
 }
 function openMenu(bk){
   menuBook=bk;delArm=false;
