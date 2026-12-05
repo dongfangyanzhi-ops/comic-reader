@@ -601,7 +601,7 @@ function closeBook(silent){
 
 /* ---- chapters and spreads ---- */
 const n=()=>book.pages.length;
-function chOf(i){const c=book.chapters;let lo=0,hi=c.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(c[m].start<=i)lo=m;else hi=m-1}return lo}
+function chOf(i,c=book.chapters){let lo=0,hi=c.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(c[m].start<=i)lo=m;else hi=m-1}return lo}
 const CH=()=>book.chapters[chOf(cur)];
 const isDouble=()=>S.mode==='double'||(S.mode==='auto'&&innerWidth>innerHeight);
 function spreadAt(i){
@@ -826,7 +826,7 @@ function updateHud(){
 }
 function save(){
   clearTimeout(saveT);const b=book,page=cur;
-  saveT=setTimeout(()=>{if(!b)return;const ci=chOf(page),c=b.chapters[ci],last=ci===b.chapters.length-1&&b.done.has(c.name);
+  saveT=setTimeout(()=>{if(!b)return;const ci=chOf(page,b.chapters),c=b.chapters[ci],last=ci===b.chapters.length-1&&b.done.has(c.name);
     const prog={id:b.id,name:b.name,page,n:b.pages.length,ch:b.chapters.length>1?c.name:'',chPage:page-c.start+1,pct:last?100:Math.round(page/b.pages.length*100),done:[...b.done],t:Date.now()};
     if(b.shelf){getBook(b.shelf).then(r=>{if(r){r.prog=prog;r.last=prog.t;return putBook(r)}}).catch(()=>{});return}
     const list=store.get('cr:recent',[]).filter(r=>r.id!==b.id);list.unshift(prog);store.set('cr:recent',list.slice(0,8))},400);
