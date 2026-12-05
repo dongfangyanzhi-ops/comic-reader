@@ -110,7 +110,7 @@ body.dragging{cursor:grabbing}
 #vBook{position:relative;isolation:isolate}
 .amb{position:absolute;z-index:-1;left:50%;width:100vw;top:-220px;height:820px;transform:translateX(-50%);background:center/100% 100% no-repeat;opacity:0;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent);pointer-events:none;transition:opacity .5s}.amb.on{opacity:.5}
 @media (prefers-color-scheme:light){.amb.on{opacity:.3}}
-.bhero{display:flex;gap:clamp(18px,3.4vw,40px);align-items:flex-start;margin:10px 0 44px}
+.bhero{display:flex;gap:clamp(18px,3.4vw,40px);align-items:stretch;margin:10px 0 44px}.bhero .bcv{align-self:flex-start}.binfo{display:flex;flex-direction:column;justify-content:space-between}
 .bcv{position:relative;flex:none;width:clamp(120px,21vw,230px);aspect-ratio:2/3;border-radius:4px 10px 10px 4px;overflow:hidden;background:var(--card);box-shadow:0 0 0 1px var(--line),0 18px 34px -18px rgba(0,0,0,.65)}
 .bcv img{width:100%;height:100%;object-fit:cover;display:block}
 .bcv .ph{position:absolute;inset:0;display:grid;place-items:center;padding:12px;font-weight:800;text-align:center;overflow-wrap:anywhere}
@@ -1054,10 +1054,11 @@ async function leaveBook(){
   let books=null;try{books=await getBooks()}catch{}
   return morph($('#bCv'),async()=>{
     viewId=null;view='shelf';showView('shelf');await renderShelf(books);scrollTo(0,shelfY);
-    // the shelf puts the book read last first, so the one you came from may have moved off screen: then scroll to
-    // it, or its cover would fly off the top and the page would seem to jump
+    // the shelf puts the book read last first, so the one you came from may have moved right off screen: only then
+    // scroll, just far enough to bring it in. A card still partly on screen (you tapped it there) stays put.
     const card=document.querySelector(`#shelf .cvb[data-id="${CSS.escape(id)}"]`);
-    if(card){const r=card.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)scrollTo(0,Math.max(0,scrollY+r.top-innerHeight*.2))}
+    if(card){const r=card.getBoundingClientRect();
+      if(r.bottom<=0)scrollBy(0,r.top-16);else if(r.top>=innerHeight)scrollBy(0,r.bottom-innerHeight+16)}
   },()=>`#shelf .cvb[data-id="${CSS.escape(id)}"]`);
 }
 const settle=(imgs,ms=350)=>Promise.race([Promise.all(imgs.filter(Boolean).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,ms))]);
