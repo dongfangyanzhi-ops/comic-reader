@@ -1115,16 +1115,14 @@ async function renderShelf(pre){
   storageNote(books.length);
   if(intro){sh.classList.remove('hold');setTimeout(()=>sh.classList.remove('enter'),1400)}
 }
-// Safari may clear a site's storage if it goes unused for a while, unless it agreed to keep it ("persistent").
-// Ask once per visit (it decides by itself, no prompt), and say at the bottom of the shelf what it answered.
+// Safari may clear a site's storage if it goes unused for a while, unless it agreed to keep it ("persistent"):
+// ask once per visit (it decides by itself, no prompt). The bottom of the shelf shows only the space used.
 let persistAsked=false;
 async function storageNote(count){
-  const el=$('#foot');if(!count||!navigator.storage?.persisted){el.hidden=true;return}
-  let ok=false,used=0;
-  try{ok=await navigator.storage.persisted();if(!ok&&!persistAsked){persistAsked=true;ok=await navigator.storage.persist()}}catch{}
-  try{used=(await navigator.storage.estimate()).usage||0}catch{}
-  el.textContent=(used?`书架占用 ${fmt(used)} · `:'')+(ok?'浏览器已同意长期保存这些书':'浏览器还没同意长期保存：太久不打开这个网页，书可能会被清掉');
-  el.hidden=false;
+  const el=$('#foot');
+  if(count&&!persistAsked){persistAsked=true;navigator.storage?.persisted?.().then(ok=>ok||navigator.storage.persist()).catch(()=>{})}
+  let used=0;if(count)try{used=(await navigator.storage.estimate()).usage||0}catch{}
+  el.textContent=used?`书架占用 ${fmt(used)}`:'';el.hidden=!used;
 }
 function openMenu(bk){
   menuBook=bk;delArm=false;
