@@ -1,10 +1,10 @@
 // Offline cache: answer from the cache at once, refresh it from the network in the background.
 // Bump VERSION when the file list changes.
-const VERSION = 'comic-reader-v12';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './icon-maskable-512.png', './favicon.png'];
+const VERSION = 'comic-reader-v13';
+const FILES = ['./', './index.html', './manifest.webmanifest', './seal-64.png', './seal-180.png', './seal-192.png', './seal-512.png', './seal-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
