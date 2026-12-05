@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0d0d0e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <title>漫画阅读器</title>
 <style>
 /* VOICE: quiet and out of the way; the pages are the show
@@ -788,12 +788,9 @@ function toggleHud(){if(reader.classList.contains('hud-off'))showHud(false);else
 function togglePanel(on){$('#panel').classList.toggle('on',on);$('#gear').setAttribute('aria-expanded',on);if(on)showHud(false)}
 $('#gear').onclick=()=>togglePanel(!$('#panel').classList.contains('on'));
 $('#close').onclick=()=>closeBook(false);
-$('#full').onclick=async()=>{
-  const d=document,el=document.documentElement;
-  try{if(d.fullscreenElement||d.webkitFullscreenElement)await(d.exitFullscreen||d.webkitExitFullscreen).call(d);
-    else{const r=el.requestFullscreen||el.webkitRequestFullscreen;if(!r)throw 0;await r.call(el)}}
-  catch{toast('这里不能全屏。点中间可以隐藏工具栏')}
-};
+// 全屏 = the app's own: every bar slides away, nothing else on screen. The browser's fullscreen is not used,
+// because on iPad it adds its own × in the corner and a hint that a page can't hide. Tap the middle to get bars back.
+$('#full').onclick=()=>{clearTimeout(hudT);togglePanel(false);reader.classList.add('hud-off')};
 document.addEventListener('keydown',e=>{
   if(!book||e.target.tagName==='INPUT'&&e.target.type!=='range')return;
   const k=e.key;
@@ -1133,7 +1130,8 @@ function placeAt(target){
   if(from<to)target.after(drag.li);else target.before(drag.li);
   for(const el of items){
     if(el===drag.li)continue;
-    const a=before.get(el),b=el.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;
+    const a=before.get(el);el.getAnimations().forEach(x=>x.cancel());
+    const b=el.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;
     if((dx||dy)&&!RM.matches)el.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
   }
 }
@@ -1144,7 +1142,18 @@ function autoScroll(){
   if(v){scrollBy(0,v);moveGhost();hit()}
   requestAnimationFrame(autoScroll);
 }
-function hit(){const el=document.elementFromPoint(drag.px,drag.py)?.closest('#shelf>.bk');if(el&&el!==drag.li)placeAt(el)}
+// Which card the finger is over, by where the cards sit in the layout (offsetLeft/Top ignore the slide animation).
+// Hit-testing what is drawn made a card that was still sliding away count as under the finger again, so the two
+// swapped back and forth. The finger also has to be well inside a card (not in its outer 18%) before it swaps.
+function hit(){
+  const d=drag,lis=[...shelfEl.children],op=d.li.offsetParent;if(!op)return;
+  const o=op.getBoundingClientRect(),ox=o.left+op.clientLeft,oy=o.top+op.clientTop;
+  for(const el of lis){
+    if(el===d.li)continue;
+    const w=el.offsetWidth,h=el.offsetHeight,x=ox+el.offsetLeft,y=oy+el.offsetTop,mx=w*.18,my=h*.18;
+    if(d.px>x+mx&&d.px<x+w-mx&&d.py>y+my&&d.py<y+h-my)return placeAt(el);
+  }
+}
 addEventListener('pointermove',e=>{
   const d=drag;if(!d||e.pointerId!==d.pid)return;
   d.px=e.clientX;d.py=e.clientY;
