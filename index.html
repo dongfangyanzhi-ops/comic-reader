@@ -68,7 +68,6 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:900;lett
 .cvb{position:relative;display:block;width:100%;aspect-ratio:2/3;padding:0;border:0;border-radius:4px 10px 10px 4px;overflow:hidden;background:var(--card);cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.16),0 20px 34px -18px rgba(0,0,0,.6);transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .cvb:active{transform:scale(.97)}
 @media (hover:hover){.cvb:hover{transform:translateY(-5px);box-shadow:0 0 0 1px rgba(0,0,0,.08),0 4px 8px rgba(0,0,0,.16),0 30px 40px -20px rgba(0,0,0,.65)}}
-.cvb::before{content:"";position:absolute;top:0;bottom:0;left:9px;width:1px;background:rgba(255,255,255,.22);z-index:1;pointer-events:none}
 .cvb img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}
 .cvb img.fi,.bcv img.fi,.bmc img.fi{opacity:0;transition:opacity .35s}.cvb img.fi.ld,.bcv img.fi.ld,.bmc img.fi.ld{opacity:1}
 .shelf.enter>li{animation:cardIn .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(min(var(--i),16)*35ms)}.shelf.enter.hold>li{animation-play-state:paused}
@@ -199,8 +198,8 @@ body.blurcv .cvb img,body.blurcv .bcv img,body.blurcv .bmc img{filter:blur(18px)
 .mpic{position:absolute;inset:0;overflow:hidden;background:var(--card)}
 .mpic img{width:100%;height:100%;object-fit:cover;display:block}
 .mpic .ph{position:absolute;inset:0;display:grid;place-items:center;padding:12px;font-weight:800;text-align:center;overflow-wrap:anywhere}
-/* the spine on shelf covers (.cvb::before/::after), on the flying copy */
-.mspine{position:absolute;top:0;bottom:0;left:0;width:9px;box-sizing:content-box;border-right:1px solid rgba(255,255,255,.22);background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,0));z-index:1}
+/* the spine shadow on shelf covers (.cvb::after), on the flying copy */
+.mspine{position:absolute;top:0;bottom:0;left:0;width:9px;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,0));z-index:1}
 body.blurcv .mghost img{filter:blur(18px) saturate(.7);transform:scale(1.15)}
 /* the sheet of background colour that hides the page while it is switched */
 .veil{position:fixed;left:0;right:0;top:-50vh;bottom:-50vh;z-index:3;background:var(--bg)}
@@ -1218,7 +1217,7 @@ function morph(fromEl,{predict,update,target}){
     sb.style.cssText=`box-shadow:${shadowOf(styleEl,sx)};border-radius:${re};opacity:0`;
     box.animate([{borderRadius:rs},{borderRadius:re}],T);
     sa.animate([{opacity:1},{opacity:0}],T);sb.animate([{opacity:0},{opacity:1}],T);
-    if(toCard){sp.style.width=`${9/sx}px`;sp.style.borderRightWidth=`${1/sx}px`}
+    if(toCard){sp.style.width=`${9/sx}px`}
     if(fromCard!==toCard)sp.animate([{opacity:fromCard?1:0},{opacity:toCard?1:0}],T);
   };
   const guess=Promise.resolve().then(predict).catch(()=>null).then(r=>{if(r&&!me.dead&&!landed)launch(r,document.querySelector(target()))});
