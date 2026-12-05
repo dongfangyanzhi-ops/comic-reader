@@ -18,7 +18,7 @@
    PICTURE: an open manga spread drawn in line with the reading-direction arrow, then the reader itself
    COLOUR and TYPE: paper white, ink, one seal red #e0301e; system CJK sans, heavy title
    LAYOUT: a shelf of covers to start; full-bleed stage with floating top and bottom bars */
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#141416);--ink:light-dark(#141414,#ecebe7);--mute:light-dark(#66655f,#9b9993);--line:light-dark(#d9d6cf,#35353b);--card:light-dark(#fff,#1c1c20);--red:#e0301e;--stage:#0d0d0e}
+:root{--serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","Noto Serif CJK SC",serif;color-scheme:light dark;--bg:light-dark(#fbfaf7,#141416);--ink:light-dark(#141414,#ecebe7);--mute:light-dark(#66655f,#9b9993);--line:light-dark(#d9d6cf,#35353b);--card:light-dark(#fff,#1c1c20);--red:#e0301e;--stage:#0d0d0e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -27,8 +27,8 @@ button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .start{max-width:1180px;margin:0 auto;padding:calc(clamp(18px,4vw,44px) + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(4vw,16px,env(safe-area-inset-left));min-height:100%;transition:background .2s}
 .start.over{background:color-mix(in srgb,var(--red) 6%,transparent)}
-.head{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:space-between;gap:20px 28px;margin-bottom:30px}
-.hl{display:flex;flex-direction:column;justify-content:flex-start;gap:22px;flex:1 1 300px}
+.head{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:space-between;gap:24px 28px;margin-bottom:44px}
+.hl{display:flex;flex-direction:column;justify-content:space-between;gap:26px;flex:1 1 300px;padding-top:4px}
 .tools{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .add{width:56px;height:56px;flex:none;border:0;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 24px -12px rgba(0,0,0,.6);transition:transform .25s cubic-bezier(.2,.8,.2,1.2),background .2s}
 .add svg{width:26px;height:26px;transition:transform .3s cubic-bezier(.2,.8,.2,1.2)}.add[aria-expanded=true]{background:var(--red);color:#fff}.add[aria-expanded=true] svg{transform:rotate(45deg)}.add:active{transform:scale(.92)}
@@ -37,11 +37,11 @@ button,input{font:inherit;color:inherit}
 .sw{appearance:none;-webkit-appearance:none;flex:none;width:50px;height:30px;margin:0;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .25s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .3s cubic-bezier(.2,.8,.2,1.15)}
 .sw:checked{background:var(--red)}.sw:checked::after{transform:translateX(20px)}
-.pop{position:absolute;left:0;top:calc(100% + 10px);z-index:7;width:min(340px,calc(100vw - 32px));background:var(--card);border-radius:18px;padding:8px;box-shadow:0 0 0 1px var(--line),0 24px 60px -18px rgba(0,0,0,.45);transform-origin:28px 0}
+.pop{position:absolute;left:0;top:calc(100% + 10px);z-index:7;width:min(260px,calc(100vw - 32px));background:var(--card);border-radius:18px;padding:8px;box-shadow:0 0 0 1px var(--line),0 24px 60px -18px rgba(0,0,0,.45);transform-origin:28px 0}
 .pop:not([hidden]){animation:pop .22s cubic-bezier(.2,.8,.2,1.1)}
-.pop button{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:8px 12px;border:0;border-radius:12px;background:transparent;text-align:left;cursor:pointer}
+.pop button{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:8px 12px;border:0;border-radius:12px;background:transparent;text-align:left;cursor:pointer}
 .pop button[hidden]{display:none}.pop button:hover,.pop button:active{background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.pop svg{width:30px;height:30px;flex:none;color:var(--red)}.pop b{display:block;font-size:16px}.pop small{display:block;color:var(--mute);font-size:13px;line-height:1.4}
+.pop svg{width:24px;height:24px;flex:none;color:var(--red)}.pop b{display:block;font-size:16px}.pop small{display:block;color:var(--mute);font-size:13px;line-height:1.4}
 .stat{flex:0 1 340px;align-self:flex-start;background:var(--card);border-radius:20px;padding:16px 18px 14px;box-shadow:0 0 0 1px var(--line),0 18px 40px -26px rgba(0,0,0,.5)}
 .stk{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px;font-weight:600}
 .stk svg{width:16px;height:16px;color:var(--red)}.stk .hand{transform-origin:12px 12px;transform-box:view-box}
@@ -54,7 +54,6 @@ button,input{font:inherit;color:inherit}
 .bars em{position:absolute;bottom:calc(var(--h,0%) + 4px);left:50%;transform:translate(-50%,4px);font-style:normal;font-size:11px;font-weight:700;white-space:nowrap;color:var(--ink);background:var(--bg);padding:1px 6px;border-radius:6px;box-shadow:0 0 0 1px var(--line);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
 .bars button:hover em,.bars button.tip em{opacity:1;transform:translate(-50%,0)}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:4px;text-align:center;font-size:11px;color:var(--mute)}.days .t{color:var(--red);font-weight:700}
-.stf{margin:8px 0 0;font-size:13px;color:var(--mute)}
 @keyframes spin{from{transform:rotate(-360deg)}}
 @keyframes pop{from{opacity:0;transform:scale(.94) translateY(-6px)}}
 @keyframes fade{from{opacity:0}}
@@ -64,6 +63,8 @@ button,input{font:inherit;color:inherit}
 @keyframes rdIn{from{opacity:0;transform:scale(.985)}}
 @keyframes rdOut{to{opacity:0;transform:scale(.985)}}
 h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:900;letter-spacing:.02em}
+.mast{font-family:var(--serif);font-size:clamp(46px,6.4vw,66px);letter-spacing:.06em;display:flex;align-items:center;gap:.28em;line-height:1}
+.seal{display:grid;place-items:center;flex:none;font-size:clamp(24px,3.4vw,36px);width:1.38em;height:1.38em;border-radius:.2em;background:var(--red);color:#fff;font-weight:900;letter-spacing:0;transform:rotate(-7deg) translateY(-.08em);box-shadow:inset 0 0 0 .1em var(--red),inset 0 0 0 .15em rgba(255,255,255,.92),0 6px 14px -6px rgba(224,48,30,.7)}
 .sub{color:var(--mute);margin:6px 0 0;font-size:15px;text-wrap:pretty}
 .btns{display:flex;flex-wrap:wrap;gap:10px}
 .btn{min-height:48px;padding:0 20px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;font-weight:650;cursor:pointer;white-space:nowrap}
@@ -72,12 +73,13 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:900;lett
 .link{border:0;background:none;color:var(--mute);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px;padding:0 4px;font-size:15px}
 .empty{text-align:center;padding:8px 0 28px}
 .art{width:min(100%,440px);height:auto;display:block;margin:0 auto}
-.et{font-size:22px;font-weight:800;margin:8px 0 0}
-.shelf{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:30px 22px}
+.et{font-family:var(--serif);font-size:26px;font-weight:900;letter-spacing:.04em;margin:14px 0 2px}
+.shelf{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:40px 26px}
 .bk{position:relative}
-.cvb{position:relative;display:block;width:100%;aspect-ratio:2/3;padding:0;border:0;border-radius:4px 10px 10px 4px;overflow:hidden;background:var(--card);cursor:pointer;box-shadow:0 0 0 1px var(--line),0 14px 26px -16px rgba(0,0,0,.6);transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.cvb{position:relative;display:block;width:100%;aspect-ratio:2/3;padding:0;border:0;border-radius:4px 10px 10px 4px;overflow:hidden;background:var(--card);cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.16),0 20px 34px -18px rgba(0,0,0,.6);transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .cvb:active{transform:scale(.97)}
-@media (hover:hover){.cvb:hover{transform:translateY(-4px);box-shadow:0 0 0 1px var(--line),0 22px 30px -16px rgba(0,0,0,.6)}}
+@media (hover:hover){.cvb:hover{transform:translateY(-5px);box-shadow:0 0 0 1px rgba(0,0,0,.08),0 4px 8px rgba(0,0,0,.16),0 30px 40px -20px rgba(0,0,0,.65)}}
+.cvb::before{content:"";position:absolute;top:0;bottom:0;left:9px;width:1px;background:rgba(255,255,255,.22);z-index:1;pointer-events:none}
 .cvb img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}
 .cvb img.fi,.bcv img.fi,.bmc img.fi{opacity:0;transition:opacity .35s}.cvb img.fi.ld,.bcv img.fi.ld,.bmc img.fi.ld{opacity:1}
 .shelf.enter>li{animation:cardIn .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(min(var(--i),16)*35ms)}
@@ -90,11 +92,10 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:900;lett
 body.dragging{cursor:grabbing}
 .cvb::after{content:"";position:absolute;top:0;bottom:0;left:0;width:9px;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,0))}
 .cvb .ph{position:absolute;inset:0;display:grid;place-items:center;padding:16px;font-weight:800;font-size:18px;line-height:1.3;text-align:center;color:var(--ink);overflow-wrap:anywhere}
-.pbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(0,0,0,.35)}.pbar i{display:block;height:100%;background:var(--red)}
+.pbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(0,0,0,.35)}.pbar i{display:block;height:100%;background:var(--red)}
 .done-tag{position:absolute;left:8px;bottom:12px;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
-.more{position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
-.bk h3{font-size:15px;line-height:1.35;margin:10px 0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.bk p{margin:0;font-size:13px;color:var(--mute)}
+.more{position:absolute;top:7px;right:7px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.bk h3{font-size:14.5px;font-weight:650;letter-spacing:.01em;line-height:1.4;margin:13px 2px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .sec{margin-top:40px;border-top:1px solid var(--line);padding-top:14px}
 .sec summary{font-weight:650;cursor:pointer;min-height:40px;display:flex;align-items:center}
 .tips{margin:6px 0 0;padding-left:1.3em;color:var(--mute);font-size:15px;max-width:46em}.tips li{margin:6px 0}.tips b{color:var(--ink);font-weight:600}
@@ -117,13 +118,16 @@ body.dragging{cursor:grabbing}
 .bmc{flex:none;width:64px;aspect-ratio:2/3;border-radius:3px 6px 6px 3px;overflow:hidden;background:var(--card);box-shadow:0 0 0 1px var(--line)}.bmc img{width:100%;height:100%;object-fit:cover;display:block}
 .btn.ghost{border-color:var(--line);display:inline-flex;align-items:center;gap:6px}.btn.ghost svg{width:16px;height:16px}.btn.ghost.on{border-color:var(--red);color:var(--red)}
 .back{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 12px 0 4px;margin:0 0 6px -6px;border:0;border-radius:10px;background:none;color:var(--ink);font-size:16px;font-weight:600;cursor:pointer}.back svg{width:22px;height:22px}
-.bhero{display:flex;gap:clamp(16px,3vw,32px);align-items:flex-end;margin:6px 0 32px}
-.bcv{position:relative;flex:none;width:clamp(110px,18vw,190px);aspect-ratio:2/3;border-radius:4px 10px 10px 4px;overflow:hidden;background:var(--card);box-shadow:0 0 0 1px var(--line),0 18px 34px -18px rgba(0,0,0,.65)}
+#vBook{position:relative;isolation:isolate}
+.amb{position:absolute;z-index:-1;left:50%;width:100vw;top:-220px;height:820px;transform:translateX(-50%);background:center/cover no-repeat;filter:blur(80px) saturate(1.5);opacity:.5;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent);pointer-events:none;transition:opacity .5s}
+@media (prefers-color-scheme:light){.amb{opacity:.3}}
+.bhero{display:flex;gap:clamp(18px,3.4vw,40px);align-items:flex-end;margin:10px 0 44px}
+.bcv{position:relative;flex:none;width:clamp(120px,21vw,230px);aspect-ratio:2/3;border-radius:4px 10px 10px 4px;overflow:hidden;background:var(--card);box-shadow:0 0 0 1px var(--line),0 18px 34px -18px rgba(0,0,0,.65)}
 .bcv img{width:100%;height:100%;object-fit:cover;display:block}
 .bcv .ph{position:absolute;inset:0;display:grid;place-items:center;padding:12px;font-weight:800;text-align:center;overflow-wrap:anywhere}
-.binfo h1{font-size:clamp(26px,4.4vw,42px);overflow-wrap:anywhere}.binfo .btns{margin-top:16px}
+.binfo h1{font-family:var(--serif);font-size:clamp(30px,5vw,54px);letter-spacing:.03em;line-height:1.15;overflow-wrap:anywhere}.binfo .btns{margin-top:22px}
 .binfo .btn{white-space:normal;line-height:1.25;padding-block:8px;max-width:100%}
-.ch2{font-size:17px;margin:0 0 14px}
+.ch2{display:flex;align-items:center;gap:14px;font-size:13px;font-weight:700;letter-spacing:.2em;color:var(--mute);margin:0 0 20px}.ch2::after{content:"";flex:1;height:1px;background:var(--line)}
 .chs{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:24px 18px}
 .chno{position:absolute;top:6px;left:12px;background:rgba(0,0,0,.62);color:#fff;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;font-variant-numeric:tabular-nums}
 .cvb.cur{box-shadow:0 0 0 3px var(--red),0 14px 26px -16px rgba(0,0,0,.6)}
@@ -178,7 +182,7 @@ body.blurcv .cvb img,body.blurcv .bcv img,body.blurcv .bmc img{filter:blur(18px)
 #end:not([hidden]){animation:fade .25s}#end:not([hidden]) .endbox{animation:rise .4s cubic-bezier(.2,.8,.2,1)}
 .endbox{width:min(420px,100%);text-align:center}
 .endk{color:var(--red);font-weight:700;font-size:14px;letter-spacing:.04em}
-.endt{font-size:clamp(24px,4vw,34px);font-weight:800;line-height:1.15;margin:6px 0 8px;overflow-wrap:anywhere;color:#f2f2f2}
+.endt{font-family:var(--serif);font-size:clamp(26px,4vw,38px);font-weight:900;line-height:1.15;margin:6px 0 8px;overflow-wrap:anywhere;color:#f2f2f2}
 .endn{color:#a9a9a9;margin:0 0 22px;overflow-wrap:anywhere}
 .endb{display:flex;flex-direction:column;gap:10px}
 .eb{min-height:52px;padding:0 20px;border-radius:999px;border:1px solid #4a4a50;background:transparent;color:#eee;font-weight:650;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
@@ -239,6 +243,7 @@ body:has(#job.on) #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
   <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h4l2 2.2h7A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
   <symbol id="i-zip" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></g><path d="M10 5h2M10 8h2M10 11h2M10 14h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="9.2" y="16" width="3.6" height="3" rx=".8" fill="currentColor"/></symbol>
   <symbol id="i-sync" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5H6a4 4 0 0 1-.6-7.95A6 6 0 0 1 17 9.2a4.5 4.5 0 0 1 1 8.9"/><path d="M12 12v8M9 17l3 3 3-3"/></g></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" stroke-linejoin="round"/><circle cx="12" cy="12" r="3"/></g></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
@@ -247,16 +252,16 @@ body:has(#job.on) #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
   <div class="head">
     <div class="hl">
       <div>
-        <h1>书架</h1>
-        <p class="sub">加入一个文件夹就是一本书，里面的小文件夹是章节。长按封面可以拖动排序。</p>
+        <h1 class="mast">书架<span class="seal" aria-hidden="true">漫</span></h1>
       </div>
       <div class="tools">
         <button class="add" id="add" type="button" aria-label="加入书" aria-haspopup="menu" aria-expanded="false"><svg><use href="#i-plus"/></svg></button>
         <label class="pvsw" id="pvSw"><svg><use href="#i-lock"/></svg><span>隐私模式</span><input class="sw" type="checkbox" id="pvOn" role="switch"></label>
         <div class="pop" id="addMenu" role="menu" hidden>
-          <button type="button" role="menuitem" id="addDir"><svg><use href="#i-folder"/></svg><span><b>文件夹</b><small>一本书的大文件夹，里面的小文件夹自动变成章节</small></span></button>
-          <button type="button" role="menuitem" id="addZip"><svg><use href="#i-zip"/></svg><span><b>压缩包或图片</b><small>zip / cbz，可以一次选好几个，每个压缩包算一章</small></span></button>
-          <button type="button" role="menuitem" id="addGh"><svg><use href="#i-sync"/></svg><span><b>从 pica-cli 同步</b><small id="ghMenuSub">在 GitHub 上下好的漫画，自动放上书架</small></span></button>
+          <button type="button" role="menuitem" id="addDir"><svg><use href="#i-folder"/></svg><span><b>文件夹</b></span></button>
+          <button type="button" role="menuitem" id="addZip"><svg><use href="#i-zip"/></svg><span><b>压缩包</b></span></button>
+          <button type="button" role="menuitem" id="addGh"><svg><use href="#i-sync"/></svg><span><b>从 pica-cli 同步</b></span></button>
+          <button type="button" role="menuitem" id="addTemp"><svg><use href="#i-eye"/></svg><span><b>临时看一下</b></span></button>
         </div>
       </div>
     </div>
@@ -265,7 +270,6 @@ body:has(#job.on) #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
       <div class="stn" id="stN"></div>
       <div class="bars" id="stBars" role="list" aria-label="最近 7 天每天的阅读时间"></div>
       <div class="days" id="stDays" aria-hidden="true"></div>
-      <p class="stf" id="stF"></p>
     </section>
   </div>
   <div class="empty" id="empty" hidden>
@@ -285,31 +289,17 @@ body:has(#job.on) #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
       <path d="M440 18 H330" stroke="var(--red)" stroke-width="4" stroke-linecap="round"/><path d="M342 8 L328 18 L342 28" fill="none" stroke="var(--red)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
     <p class="et">书架还是空的</p>
-    <p class="sub">点上面的 <b>＋</b>，选一本漫画的大文件夹或压缩包。也可以把文件夹直接拖到这个页面上。</p>
+    <p class="sub">点 ＋ 加入第一本书</p>
   </div>
   <ul class="shelf" id="shelf"></ul>
-  <details class="sec" id="help">
-    <summary>怎么加入书</summary>
-    <ol class="tips">
-      <li>点 <b>＋</b> 选<b>文件夹</b>，选一本书的大文件夹。每个小文件夹是一章，按名字排序（第2话在第10话前面），第一张图当封面。</li>
-      <li>点 <b>＋</b> 选<b>压缩包</b>，可以选一个整本的 zip，也可以一次选好几个按章节打的 zip。直接拖进来的文件夹和压缩包会自动认出来。</li>
-      <li>点 <b>＋</b> 后只有压缩包一项（iPadOS 18.4 以前不能选文件夹）：在“文件”里长按书的文件夹，点<b>压缩</b>，再加入这个 zip。</li>
-      <li>加入时会把图片复制一份存进这个 App。以后点封面就能直接看，原文件夹移动或删掉也不影响，代价是多占一份 iPad 空间。不看的书点封面右上角的 <b>⋯</b> 删掉。</li>
-      <li>长按封面拖到别的位置，可以给书架排序。</li>
-      <li>用 pica-cli 下漫画的话，点 <b>＋</b> 选<b>从 pica-cli 同步</b>，填一次令牌，以后打开 App 就会自动把新下载的书和章节放上来。</li>
-      <li>Safari 里的书架和主屏幕图标打开的书架是分开的，建议都从主屏幕图标打开再加入书。</li>
-    </ol>
-  </details>
-  <p class="store" id="store"></p>
-  <p class="quick"><button class="link" id="quick" type="button">不加入书架，临时看一下</button></p>
 </section>
 <section id="vBook" hidden>
+  <div class="amb" id="bAmb" aria-hidden="true"></div>
   <button class="back" id="bBack" type="button"><svg><use href="#i-back"/></svg>书架</button>
   <div class="bhero">
     <div class="bcv" id="bCv"></div>
     <div class="binfo">
       <h1 id="bT"></h1>
-      <p class="sub" id="bI"></p>
       <div class="btns">
         <button class="btn pri" id="bGo" type="button"></button>
         <button class="btn" id="bFirst" type="button">从第一章开始</button>
@@ -382,7 +372,7 @@ body:has(#job.on) #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
 </div>
 <div id="gh" hidden>
   <div class="bmbox ghbox" role="dialog" aria-labelledby="ghT">
-    <div><b id="ghT" class="ght">从 pica-cli 同步</b><p class="sub">在 GitHub Actions 里下好的漫画，打开这个 App 时自动放上书架，按章节分好。已经在书架上的书只补新章节。</p></div>
+    <b id="ghT" class="ght">从 pica-cli 同步</b>
     <label class="fld"><span>仓库</span><input id="ghRepo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="用户名/pica-cli"></label>
     <label class="fld"><span>令牌（token）</span><input id="ghTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>
     <details class="ghhow"><summary>怎么拿令牌</summary><ol>
@@ -969,30 +959,24 @@ function progText(bk){
 }
 async function renderShelf(){
   let books=[];
-  try{books=await getBooks()}catch{$('#store').textContent='这个浏览器不能保存书架（可能开着无痕浏览），只能临时看。'}
+  try{books=await getBooks()}catch{toast('这个浏览器不能保存书架（可能开着无痕浏览），只能临时看')}
   // once books have been dragged into an order, keep it (new books go first); until then, last read first
   const manual=books.some(b=>b.order!=null);
   books.sort(manual?(a,b)=>(a.order??-1)-(b.order??-1)||b.added-a.added:(a,b)=>(b.last||b.added)-(a.last||a.added));
-  $('#empty').hidden=books.length>0;$('#help').open=!books.length;
+  $('#empty').hidden=books.length>0;
   const sh=$('#shelf');if(firstShelf&&books.length){firstShelf=false;sh.classList.add('enter');setTimeout(()=>sh.classList.remove('enter'),1400)}
   sh.replaceChildren(...books.map((bk,k)=>{
     const li=document.createElement('li');li.className='bk';li.dataset.id=bk.id;li.style.setProperty('--i',k);
-    const cv=document.createElement('button');cv.type='button';cv.className='cvb';cv.dataset.id=bk.id;cv.setAttribute('aria-label',`打开 ${bk.name}`);cv.append(coverImg(bk.cover,bk.name,'s:'+bk.id));
+    const cv=document.createElement('button');cv.type='button';cv.className='cvb';cv.dataset.id=bk.id;cv.setAttribute('aria-label',`${bk.name}，${progText(bk)}`);cv.append(coverImg(bk.cover,bk.name,'s:'+bk.id));
     if(bk.prog&&bk.prog.pct>0&&bk.prog.pct<100){const pb=document.createElement('div');pb.className='pbar';const i=document.createElement('i');i.style.width=bk.prog.pct+'%';pb.append(i);cv.append(pb)}
     if(bk.prog?.pct>=100&&!bk.fresh){const t=document.createElement('span');t.className='done-tag';t.textContent='读完';cv.append(t)}
     if(bk.fresh){const t=document.createElement('span');t.className='newb';t.textContent=`+${bk.fresh} 章`;cv.append(t)}
     cv.onclick=()=>bk.ch>1?enterBook(bk.id,cv):openShelf(bk.id);
     const more=document.createElement('button');more.type='button';more.className='more';more.textContent='⋯';more.setAttribute('aria-label',`${bk.name} 的选项`);more.onclick=()=>openMenu(bk);
     const h=document.createElement('h3');h.textContent=bk.name;
-    const m=document.createElement('p');m.textContent=progText(bk);
-    li.append(cv,more,h,m);return li}));
+    li.append(cv,more,h);return li}));
   await settle([...sh.querySelectorAll('img')].slice(0,18),250);
   renderStat();
-  if(!books.length){$('#store').textContent='';return}
-  navigator.storage?.persist?.().catch(()=>{});
-  const used=books.reduce((s,b)=>s+(b.size||0),0);let line=`书架共 ${books.length} 本，占用 ${fmt(used)}`;
-  try{const e=await navigator.storage?.estimate?.();if(e&&e.quota)line+=`，还可以再放约 ${fmt(Math.max(0,e.quota-e.usage))}`}catch{}
-  $('#store').textContent=line+'。';
 }
 function openMenu(bk){
   menuBook=bk;delArm=false;
@@ -1060,8 +1044,8 @@ async function showBook(id){
   const L=layout(shelfItems(rec),rec.name),p=rec.prog,done=new Set(p?.done||[]),chc=rec.chc||{};
   const ci=p?L.chapters.findIndex(c=>p.page>=c.start&&p.page<=c.end):-1,reading=p&&p.pct<100&&ci>=0;
   $('#bT').textContent=rec.name;
-  $('#bI').textContent=`${L.chapters.length} 章 · ${rec.n} 页 · ${fmt(rec.size||0)}`+(p?(p.pct>=100?' · 已读完':p.pct>0?` · 读了 ${p.pct}%`:' · 刚开始看'):' · 还没看');
   $('#bCv').replaceChildren(coverImg(rec.cover,rec.name,'h:'+id));
+  const hc=$('#bCv img');$('#bAmb').style.backgroundImage=hc?`url("${hc.src}")`:'none';
   const go=$('#bGo');
   if(reading){const c=L.chapters[ci];go.textContent=`继续阅读：${c.name} 第 ${p.page-c.start+1} 页`;go.onclick=()=>openShelf(id)}
   else{go.textContent=p?'从第一章再看一遍':'从第一章开始看';go.onclick=()=>openShelf(id,{fromStart:true})}
@@ -1080,8 +1064,8 @@ async function showBook(id){
     else if(done.has(c.name)){meta=`已读 · ${len} 页`;const t=document.createElement('span');t.className='done-tag';t.textContent='读完';cv.append(t)}
     cv.onclick=()=>openShelf(id,{page:reading&&k===ci?p.page:c.start});
     const h=document.createElement('h3');h.textContent=c.name;
-    const m=document.createElement('p');m.textContent=meta;
-    li.append(cv,h,m);return li}));
+    cv.setAttribute('aria-label',`${c.name}，${meta}`);
+    li.append(cv,h);return li}));
   // let the covers on screen decode first (briefly), so the page shows up whole instead of filling in
   await settle([$('#bCv img'),...[...chs.querySelectorAll('img')].slice(0,18)]);
   fillChapterCovers(rec,L,my);
@@ -1319,7 +1303,6 @@ function renderStat(){
     b.querySelector('em').textContent=d.s?fmtDur(d.s):'没看';
     b.setAttribute('aria-label',`${k===6?'今天':'星期'+WD[d.w]}：${d.s?fmtDur(d.s):'没看'}`)})));
   $('#stDays').replaceChildren(...days.map((d,k)=>{const s=document.createElement('span');s.textContent=k===6?'今':WD[d.w];if(k===6)s.className='t';return s}));
-  $('#stF').textContent=week?`最近 7 天 ${fmtDur(week)}`+(streak>1?` · 连续 ${streak} 天`:'')+` · 一共 ${fmtDur(TM.all)}`:'打开一本书开始看，这里会记下每天看了多久';
 }
 
 /* ---- pica-cli sync: each run of its GitHub Actions workflow leaves a zip ("artifact") of 书名/章节.zip.
@@ -1428,14 +1411,14 @@ function closeAdd(){$('#addMenu').hidden=true;$('#add').setAttribute('aria-expan
 $('#add').onclick=e=>{
   e.stopPropagation();
   const m=$('#addMenu'),open=m.hidden;m.hidden=!open;
-  if(open)$('#ghMenuSub').textContent=G.token?`已连接 ${G.repo}${G.last?' · '+ago(G.last)+'检查过':''}`:'在 GitHub 上下好的漫画，自动放上书架';$('#add').setAttribute('aria-expanded',String(open));
+$('#add').setAttribute('aria-expanded',String(open));
   if(open)$('#addDir').focus({preventScroll:true});
 };
 document.addEventListener('click',e=>{if(!$('#addMenu').hidden&&!e.target.closest('#addMenu'))closeAdd()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAdd()});
 $('#addDir').onclick=()=>{closeAdd();inAD.click()};
 $('#addZip').onclick=()=>{closeAdd();inAZ.click()};
-$('#quick').onclick=()=>inF.click();
+$('#addTemp').onclick=()=>{closeAdd();inF.click()};
 inAD.onchange=()=>{const f=[...inAD.files];inAD.value='';if(!f.length)return toast('这个文件夹里没有读到文件，试试把文件夹压缩成 zip，再点 ＋ 选“压缩包”');addToShelf(f)};
 inAZ.onchange=()=>{const f=[...inAZ.files];inAZ.value='';addToShelf(f)};
 inF.onchange=()=>{const f=[...inF.files];inF.value='';openFiles(f)};
