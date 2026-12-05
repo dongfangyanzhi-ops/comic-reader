@@ -852,8 +852,24 @@ $('#speed').oninput=e=>{S.speed=+e.target.value;$('#spdV').textContent=S.speed+'
 /* ---- shelf: each book is copied into this app (IndexedDB), since a web page on iPad cannot keep a link to a folder ---- */
 const rq=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 let dbP=null;
-function db(){return dbP||(dbP=new Promise((res,rej)=>{const r=indexedDB.open('comic-shelf',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('books',{keyPath:'id'});d.createObjectStore('pages',{keyPath:['b','i']})};r.onsuccess=()=>res(r.result);r.onerror=()=>{dbP=null;rej(r.error)}}))}
-async function tx(stores,mode,fn){const d=await db();return new Promise((res,rej)=>{const t=d.transaction(stores,mode);let out;try{out=fn(t)}catch(e){rej(e);return}t.oncomplete=()=>Promise.resolve(out).then(res,rej);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('写入被中止'))})}
+// iPad can cut a home-screen app's line to its storage while the app is put away; the old connection then fails
+// every read ("Connection to Indexed Database server lost"). Forget a dead connection and open a new one.
+function db(){
+  if(dbP)return dbP;
+  const p=dbP=new Promise((res,rej)=>{const r=indexedDB.open('comic-shelf',1);
+    r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('books',{keyPath:'id'});d.createObjectStore('pages',{keyPath:['b','i']})};
+    r.onsuccess=()=>{const d=r.result;d.onclose=()=>{if(dbP===p)dbP=null};d.onversionchange=()=>{d.close();if(dbP===p)dbP=null};res(d)};
+    r.onerror=()=>{if(dbP===p)dbP=null;rej(r.error)}});
+  return p;
+}
+const lostDb=e=>e&&(e.name==='InvalidStateError'||e.name==='UnknownError'||/connection|closing|closed/i.test(e.message||''));
+function tx1(d,stores,mode,fn){return new Promise((res,rej)=>{let t,out;try{t=d.transaction(stores,mode);out=fn(t)}catch(e){rej(e);return}t.oncomplete=()=>Promise.resolve(out).then(res,rej);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('写入被中止'))})}
+// a transaction that fails only because the connection died changed nothing, so it is safe to run once more
+async function tx(stores,mode,fn){
+  const d=await db();
+  try{return await tx1(d,stores,mode,fn)}
+  catch(e){if(!lostDb(e))throw e;if(dbP)try{(await dbP)===d&&(dbP=null)}catch{dbP=null}return tx1(await db(),stores,mode,fn)}
+}
 const getBooks=()=>tx(['books'],'readonly',t=>rq(t.objectStore('books').getAll()));
 const getBook=id=>tx(['books'],'readonly',t=>rq(t.objectStore('books').get(id)));
 const putBook=rec=>tx(['books'],'readwrite',t=>{t.objectStore('books').put(rec)});
@@ -954,8 +970,11 @@ function progText(bk){
   return(p.ch?`读到 ${p.ch}`:`读到第 ${p.page+1} 页`)+` · ${p.pct}%`;
 }
 async function renderShelf(){
-  let books=[];
-  try{books=await getBooks()}catch{toast('这个浏览器不能保存书架（可能开着无痕浏览），只能临时看')}
+  let books=null;
+  // right after the app is opened storage can be slow to answer: try a few times before giving up, and never show
+  // the empty shelf unless a read actually came back with no books
+  for(let k=0;k<4&&!books;k++){try{books=await getBooks()}catch{if(k<3)await new Promise(r=>setTimeout(r,250*(k+1)))}}
+  if(!books)return toast('这个浏览器不能保存书架（可能开着无痕浏览），只能临时看');
   // once books have been dragged into an order, keep it (new books go first); until then, last read first
   const manual=books.some(b=>b.order!=null);
   books.sort(manual?(a,b)=>(a.order??-1)-(b.order??-1)||b.added-a.added:(a,b)=>(b.last||b.added)-(a.last||a.added));
