@@ -744,10 +744,13 @@ function resetZoom(){Z.s=1;Z.tx=Z.ty=0;applyZoom()}
 const pts=new Map();let g=null,lastTap=0,tapT=0;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
 stage.addEventListener('pointerdown',e=>{
+  // a new first finger means no other finger is down: forget any whose lift never reached us, or every tap
+  // after that would count as the second finger of a pinch
+  if(e.isPrimary){pts.clear();g=null}
   // capture can throw if the finger already lifted (a quick tap while the page is busy); the tap must still count
   try{stage.setPointerCapture?.(e.pointerId)}catch{}
   pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pts.size===1)g={k:1,x:e.clientX,y:e.clientY,tx:Z.tx,ty:Z.ty,moved:false};
+  if(pts.size===1)g={k:1,x:e.clientX,y:e.clientY,tx:Z.tx,ty:Z.ty,moved:false,t:performance.now()};
   else if(pts.size===2){const[a,b]=[...pts.values()];g={k:2,d:dist(a,b)||1,m:mid(a,b),s:Z.s,tx:Z.tx,ty:Z.ty}}
 });
 stage.addEventListener('pointermove',e=>{
@@ -765,8 +768,10 @@ function pointerEnd(e){
   if(!g)return;
   if(g.k===2){if(pts.size<2){if(Z.s<1.05)resetZoom();const r=[...pts.values()][0];g=r?{k:1,x:r.x,y:r.y,tx:Z.tx,ty:Z.ty,moved:true}:null}return}
   if(pts.size)return;
-  const dx=e.clientX-g.x,dy=e.clientY-g.y,moved=g.moved;g=null;
-  if(e.type==='pointercancel')return;
+  const dx=e.clientX-g.x,dy=e.clientY-g.y,moved=g.moved,quick=performance.now()-g.t<450,gx=g.x,gy=g.y;g=null;
+  // Safari can take a tap for itself (in its fullscreen, the first tap brings back its own ×) and tells the page
+  // the touch was cancelled. A short tap that never moved still turns the page, so one tap is always enough.
+  if(e.type==='pointercancel'){if(!moved&&quick)tap(gx,gy);return}
   if(!moved)return tap(e.clientX,e.clientY);
   if(Z.s===1&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.2)dx>0?goLeft():goRight();
 }
