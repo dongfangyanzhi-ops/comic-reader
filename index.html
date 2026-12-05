@@ -110,7 +110,7 @@ body.dragging{cursor:grabbing}
 #vBook{position:relative;isolation:isolate}
 .amb{position:absolute;z-index:-1;left:50%;width:100vw;top:-220px;height:820px;transform:translateX(-50%);background:center/100% 100% no-repeat;opacity:0;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent);pointer-events:none;transition:opacity .5s}.amb.on{opacity:.5}
 @media (prefers-color-scheme:light){.amb.on{opacity:.3}}
-.bhero{display:flex;gap:clamp(18px,3.4vw,40px);align-items:flex-end;margin:10px 0 44px}
+.bhero{display:flex;gap:clamp(18px,3.4vw,40px);align-items:flex-start;margin:10px 0 44px}
 .bcv{position:relative;flex:none;width:clamp(120px,21vw,230px);aspect-ratio:2/3;border-radius:4px 10px 10px 4px;overflow:hidden;background:var(--card);box-shadow:0 0 0 1px var(--line),0 18px 34px -18px rgba(0,0,0,.65)}
 .bcv img{width:100%;height:100%;object-fit:cover;display:block}
 .bcv .ph{position:absolute;inset:0;display:grid;place-items:center;padding:12px;font-weight:800;text-align:center;overflow-wrap:anywhere}
@@ -190,7 +190,7 @@ body.blurcv .cvb img,body.blurcv .bcv img,body.blurcv .bmc img{filter:blur(18px)
 .newb{position:absolute;left:12px;top:8px;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.3)}
 ::view-transition-old(root){animation:vtOut .16s ease-out both}
 ::view-transition-new(root){animation:vtIn .36s cubic-bezier(.2,.8,.2,1) .05s both}
-@keyframes vtOut{to{opacity:0}}@keyframes vtIn{from{opacity:0;transform:translateY(10px)}}
+@keyframes vtOut{to{opacity:0}}@keyframes vtIn{from{opacity:0}}
 ::view-transition-group(bkcv){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 ::view-transition-old(bkcv),::view-transition-new(bkcv){animation-duration:.42s;height:100%;object-fit:cover}
 .novt #vBook:not([hidden]),.novt #vShelf:not([hidden]){animation:fade .25s}
@@ -969,8 +969,8 @@ function progText(bk){
   if(p.pct>=100)return`已读完 · ${size}`;
   return(p.ch?`读到 ${p.ch}`:`读到第 ${p.page+1} 页`)+` · ${p.pct}%`;
 }
-async function renderShelf(){
-  let books=null;
+async function renderShelf(pre){
+  let books=pre||null;
   // right after the app is opened storage can be slow to answer: try a few times before giving up, and never show
   // the empty shelf unless a read actually came back with no books
   for(let k=0;k<4&&!books;k++){try{books=await getBooks()}catch{if(k<3)await new Promise(r=>setTimeout(r,250*(k+1)))}}
@@ -1048,9 +1048,17 @@ function morph(fromEl,update,toSel){
   return t.updateCallbackDone;
 }
 function enterBook(id,from){shelfY=scrollY;return morph(from,()=>showBook(id),()=>'#bCv')}
-function leaveBook(){
+async function leaveBook(){
   const id=viewId;
-  return morph($('#bCv'),async()=>{viewId=null;view='shelf';await renderView();scrollTo(0,shelfY)},()=>`#shelf .cvb[data-id="${CSS.escape(id)}"]`);
+  // read the shelf before the transition starts: the screen is frozen while its update runs, so keep that short
+  let books=null;try{books=await getBooks()}catch{}
+  return morph($('#bCv'),async()=>{
+    viewId=null;view='shelf';showView('shelf');await renderShelf(books);scrollTo(0,shelfY);
+    // the shelf puts the book read last first, so the one you came from may have moved off screen: then scroll to
+    // it, or its cover would fly off the top and the page would seem to jump
+    const card=document.querySelector(`#shelf .cvb[data-id="${CSS.escape(id)}"]`);
+    if(card){const r=card.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)scrollTo(0,Math.max(0,scrollY+r.top-innerHeight*.2))}
+  },()=>`#shelf .cvb[data-id="${CSS.escape(id)}"]`);
 }
 const settle=(imgs,ms=350)=>Promise.race([Promise.all(imgs.filter(Boolean).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,ms))]);
 function dropCovers(id){for(const[k,im]of coverNodes)if(k.split(':')[1]===id){URL.revokeObjectURL(im.src);coverNodes.delete(k)}}
