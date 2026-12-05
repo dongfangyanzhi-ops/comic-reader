@@ -497,7 +497,7 @@ async function openFiles(list){
 }
 function startBook(name,items,id,shelfRec,startPage){
   closeBook(true);
-  book={name,items,pages:[],chapters:[],urls:new Map(),pending:new Map(),id,shelf:shelfRec?shelfRec.id:null};
+  book={name,items,pages:[],chapters:[],urls:new Map(),pending:new Map(),imgs:new Map(),id,shelf:shelfRec?shelfRec.id:null};
   const rec=shelfRec?shelfRec.prog:store.get('cr:recent',[]).find(r=>r.id===id);
   book.done=new Set(rec?.done||[]);
   sortPages();
@@ -537,7 +537,19 @@ function url(i){
   if(!p){p=b.pages[i].get().then(bl=>{const u=URL.createObjectURL(bl);if(book===b)b.urls.set(i,u);return u});b.pending.set(i,p);p.catch(()=>b.pending.delete(i))}
   return p;
 }
-function evict(lo,hi){for(const[i,u]of book.urls)if(i<lo||i>hi){URL.revokeObjectURL(u);book.urls.delete(i);book.pending.delete(i)}}
+function evict(lo,hi){for(const[i,u]of book.urls)if(i<lo||i>hi){URL.revokeObjectURL(u);book.urls.delete(i);book.pending.delete(i);book.imgs.delete(i)}}
+// The pages next to the one on screen (both ways) are kept as decoded <img>s, so a turn either way only swaps
+// them in. Before, a turn made new <img>s and decoded the picture again, and nothing behind was ready at all.
+function pageImg(i){
+  const b=book;let p=b.imgs.get(i);
+  if(!p){
+    p=url(i).then(async u=>{const im=new Image();im.alt='';im.src=u;
+      // decode() can stall in a background page; never let it hold the page turn for long
+      await Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);return im});
+    b.imgs.set(i,p);p.catch(()=>{if(b.imgs.get(i)===p)b.imgs.delete(i)});
+  }
+  return p;
+}
 function closeBook(silent){
   setPlay(false);hideEnd();openToc(false);
   if(book)for(const u of book.urls.values())URL.revokeObjectURL(u);
@@ -569,14 +581,9 @@ function show(){
 async function renderPaged(){
   const s=spreadAt(cur),my=++seq;
   const slow=setTimeout(()=>my===seq&&busy(true,'正在加载…'),300);
-  const imgs=s.map(()=>{const im=new Image();im.alt='';return im});
-  try{
-    const us=await Promise.all(s.map(url));
-    if(my!==seq)return;
-    us.forEach((u,k)=>imgs[k].src=u);
-    // decode() can stall in a background page; never let it hold the page turn for long
-    await Promise.all(imgs.map(im=>Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,1500))])));
-  }catch(e){if(my===seq)toast(e.message||'这一页读取失败')}
+  let imgs=[];
+  try{imgs=await Promise.all(s.map(pageImg))}
+  catch(e){if(my===seq)toast(e.message||'这一页读取失败')}
   finally{clearTimeout(slow);if(my===seq)busy(false)}
   if(my!==seq)return;
   resetZoom();
@@ -586,8 +593,11 @@ async function renderPaged(){
   if(turn&&!RM.matches&&!document.hidden){const x=(S.dir==='rtl'?-turn:turn)*42;spread.animate([{opacity:.35,transform:`translateX(${x}px)`},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})}
   turn=0;
   updateHud();save();evict(cur-24,cur+24);
-  const last=s[s.length-1],stop=Math.min(n()-1,last+3);
-  for(let i=last+1;i<=stop;i++)url(i).then(u=>{const im=new Image();im.src=u;im.decode().catch(()=>{})}).catch(()=>{});
+  // keep 4 pages ahead and 2 behind ready; let go of the rest
+  const lo=Math.max(0,s[0]-2),hi=Math.min(n()-1,s[s.length-1]+4);
+  for(const k of [...book.imgs.keys()])if(k<lo||k>hi)book.imgs.delete(k);
+  for(let i=s[s.length-1]+1;i<=hi;i++)pageImg(i).catch(()=>{});
+  for(let i=s[0]-1;i>=lo;i--)pageImg(i).catch(()=>{});
 }
 function buildStrip(){
   io?.disconnect();
@@ -792,14 +802,17 @@ function toggleHud(){if(reader.classList.contains('hud-off'))showHud(false);else
 function togglePanel(on){$('#panel').classList.toggle('on',on);$('#gear').setAttribute('aria-expanded',on);if(on)showHud(false)}
 $('#gear').onclick=()=>togglePanel(!$('#panel').classList.contains('on'));
 $('#close').onclick=()=>closeBook(false);
-// 全屏: the browser's real fullscreen where it has one, and the app's own bars (with their ×) slide away at once.
-// No toast. Tap the middle for the bars; the same button then leaves fullscreen.
+// 全屏: the app's own bars (with their ×) slide away at once, no toast. In a browser tab it also asks for the
+// browser's fullscreen, to get rid of the address bar; Safari then adds its own × and hint, which a page can't hide.
+// Opened from the home screen there is no browser bar to get rid of, so it skips that and Safari's × never shows.
+// Tap the middle for the bars; the same button then leaves fullscreen.
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const homeApp=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
 $('#full').onclick=async()=>{
   const d=document,el=d.documentElement;
   if(fsEl()){try{await(d.exitFullscreen||d.webkitExitFullscreen).call(d)}catch{}return}
   clearTimeout(hudT);togglePanel(false);reader.classList.add('hud-off');
-  const r=el.requestFullscreen||el.webkitRequestFullscreen;
+  const r=!homeApp()&&(el.requestFullscreen||el.webkitRequestFullscreen);
   if(r)try{await r.call(el,{navigationUI:'hide'})}catch{}
 };
 function onFs(){const on=!!fsEl();$('#full use').setAttribute('href',on?'#i-unfull':'#i-full');$('#full').setAttribute('aria-label',on?'退出全屏':'全屏')}
