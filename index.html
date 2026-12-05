@@ -32,7 +32,7 @@ button,input{font:inherit;color:inherit}
 .add{width:56px;height:56px;flex:none;border:0;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 24px -12px rgba(0,0,0,.6);transition:transform .25s cubic-bezier(.2,.8,.2,1.2),background .2s}
 .add svg{width:26px;height:26px;transition:transform .3s cubic-bezier(.2,.8,.2,1.2)}.add[aria-expanded=true]{background:var(--red);color:#fff}.add[aria-expanded=true] svg{transform:rotate(45deg)}.add:active{transform:scale(.92)}
 .pvsw{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 8px 0 16px;border:1.5px solid var(--line);border-radius:999px;cursor:pointer;-webkit-user-select:none;user-select:none;transition:border-color .25s,color .25s}
-.pvsw>svg{width:18px;height:18px}.pvsw.on{border-color:var(--red);color:var(--red)}
+.pvsw>svg{flex:none;width:18px;height:18px}.pvsw.on{border-color:var(--red);color:var(--red)}
 .sw{appearance:none;-webkit-appearance:none;flex:none;width:50px;height:30px;margin:0;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .25s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .3s cubic-bezier(.2,.8,.2,1.15)}
 .sw:checked{background:var(--red)}.sw:checked::after{transform:translateX(20px)}
