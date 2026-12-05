@@ -194,21 +194,16 @@ body.blurcv .cvb img,body.blurcv .bcv img,body.blurcv .bmc img{filter:blur(18px)
 #job.spin .jbar i{width:30%;transform:none;animation:indet 1.1s ease-in-out infinite}@keyframes indet{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
 .newb{position:absolute;left:12px;top:8px;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.3)}
 /* the cover that flies between the shelf and the book page (drawn by the app, not by a view transition) */
-.mghost{position:fixed;z-index:4;margin:0;overflow:hidden;pointer-events:none;transform-origin:0 0;background:var(--card);box-shadow:0 18px 34px -18px rgba(0,0,0,.65);will-change:transform}
-.mghost img{width:100%;height:100%;object-fit:cover;display:block;opacity:1}
-.mghost .ph{position:absolute;inset:0;display:grid;place-items:center;padding:12px;font-weight:800;text-align:center;overflow-wrap:anywhere}
+.mghost{position:fixed;z-index:4;margin:0;pointer-events:none;transform-origin:0 0;will-change:transform}
+.mghost .msh{position:absolute;inset:0}
+.mpic{position:absolute;inset:0;overflow:hidden;background:var(--card)}
+.mpic img{width:100%;height:100%;object-fit:cover;display:block}
+.mpic .ph{position:absolute;inset:0;display:grid;place-items:center;padding:12px;font-weight:800;text-align:center;overflow-wrap:anywhere}
+/* the spine on shelf covers (.cvb::before/::after), on the flying copy */
+.mspine{position:absolute;top:0;bottom:0;left:0;width:9px;box-sizing:content-box;border-right:1px solid rgba(255,255,255,.22);background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,0));z-index:1}
 body.blurcv .mghost img{filter:blur(18px) saturate(.7);transform:scale(1.15)}
-/* all pages of a chapter as thumbnails */
-#grid{position:absolute;inset:0;z-index:4;background:rgba(13,13,14,.97);display:none;flex-direction:column}#grid.on{display:flex;animation:fade .2s}
-.gh{display:flex;align-items:center;gap:4px;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));border-bottom:1px solid #2a2a30}
-.gt{flex:1;min-width:0;text-align:center}.gt b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gt small{display:block;color:#8d8d8d;font-size:13px}
-.ib:disabled{opacity:.3;cursor:default}
-#gList{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));align-content:start;gap:18px 12px;padding:16px max(16px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));-webkit-overflow-scrolling:touch}
-.gi{position:relative;aspect-ratio:2/3;padding:0;border:0;border-radius:6px;background:#1c1c20;overflow:hidden;cursor:pointer}
-.gi img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:fade .2s}
-.gi .gn{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);background:rgba(0,0,0,.66);color:#fff;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;font-variant-numeric:tabular-nums}
-.gi.cur{box-shadow:0 0 0 3px var(--red)}.gi.cur .gn{background:var(--red)}
-#count{cursor:pointer}
+/* the sheet of background colour that hides the page while it is switched */
+.veil{position:fixed;left:0;right:0;top:-50vh;bottom:-50vh;z-index:3;background:var(--bg)}
 #toast{position:fixed;left:50%;bottom:84px;z-index:10;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:rgba(20,20,22,.92);color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;max-width:calc(100% - 32px);text-align:center;transition:opacity .2s,transform .2s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 body:has(#job.on) #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
@@ -1167,11 +1162,13 @@ function coverImg(blob,name,key,lazy){
 }
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 let shelfY=0;
-// shelf <-> book page: the page fades out, the next one is built while it can't be seen, then it fades in while a
-// copy of the tapped cover flies into the book page's cover (and back into its card). Drawn by the app itself:
-// Safari's view transitions draw the new page too high near the top of a tab (where its toolbar sits) and then
-// snap it down, which looked like a jump.
-let flight=null;
+// shelf <-> book page. On tap a copy of the cover starts flying at once to where the other page will show it
+// (worked out beforehand), while a plain sheet of the background colour fades in over the page; the new page is
+// built under the sheet, which then fades away. Fading a solid sheet is cheap, where fading the whole page made
+// Safari repaint every cover. The copy also blends the outline, shadow and spine of the cover it leaves into those
+// of the cover it lands on, so nothing pops in at the end. Drawn by the app itself: Safari's view transitions
+// draw the new page too high near the top of a tab (where its toolbar sits) and then snap it down.
+let mo=null;
 // wait until scrolling and the browser's own bars have stopped moving the page (Safari can grow or shrink its
 // toolbar right after a scroll jump), so the page fades in where it will stay. At most 450ms.
 const steady=()=>new Promise(res=>{
@@ -1184,51 +1181,102 @@ function radii(el,sx,sy){
   const cs=getComputedStyle(el),cs4=['TopLeft','TopRight','BottomRight','BottomLeft'].map(k=>cs[`border${k}Radius`].split(' ').map(parseFloat));
   return cs4.map(r=>`${r[0]/sx}px`).join(' ')+' / '+cs4.map(r=>`${(r[1]??r[0])/sy}px`).join(' ');
 }
-function morph(fromEl,update,toSel){
-  flight?.finish();
-  if(RM.matches||document.hidden)return update();
-  const st=$('#start'),pic=toSel&&fromEl?.querySelector('img,.ph'),r0=pic&&fromEl.getBoundingClientRect();
-  let g=null;
-  if(r0?.width){
-    g=document.createElement('div');
-    g.className='mghost';g.style.cssText=`left:${r0.left}px;top:${r0.top}px;width:${r0.width}px;height:${r0.height}px;border-radius:${radii(fromEl,1,1)}`;
-    const c=pic.cloneNode(true);if(c.tagName==='IMG')c.decoding='sync';g.append(c);document.body.append(g);
-    fromEl.style.visibility='hidden';
-  }
-  const out=st.animate([{opacity:1},{opacity:0}],{duration:140,easing:'ease-out',fill:'forwards'});
+const shadowOf=(el,s)=>{const v=getComputedStyle(el).boxShadow;return!v||v==='none'?'none':v.replace(/(-?\d*\.?\d+)px/g,(_,n)=>`${n/s}px`)};
+// lay out a hidden view for a moment to measure something in it (nothing is drawn in between)
+function measureIn(v,fn){
+  const a=$('#vShelf'),b=$('#vBook'),ha=a.hidden,hb=b.hidden,y=scrollY;
+  a.hidden=v!=='shelf';b.hidden=v!=='book';
+  try{return fn()}catch{return null}finally{a.hidden=ha;b.hidden=hb;if(scrollY!==y)scrollTo(0,y)}
+}
+const mk=(t,c)=>{const e=document.createElement(t);e.className=c;return e};
+const EASE='cubic-bezier(.2,.8,.2,1)',FLY=420;
+// predict(): where the cover will be on the new page (viewport box), or null; may be async.
+// update(): switches the page. target(): selector of the cover on the new page.
+function morph(fromEl,{predict,update,target}){
+  mo?.stop();
+  const pic=fromEl?.querySelector('img,.ph'),r0=fromEl?.getBoundingClientRect();
+  if(RM.matches||document.hidden||!pic||!r0?.width)return update();
+  const me={dead:false,hidden:[fromEl]};mo=me;
+  const veil=mk('div','veil'),g=mk('div','mghost'),sa=mk('i','msh'),sb=mk('i','msh'),box=mk('div','mpic'),sp=mk('i','mspine');
+  g.style.cssText=`left:${r0.left}px;top:${r0.top}px;width:${r0.width}px;height:${r0.height}px`;
+  const rs=radii(fromEl,1,1),fromCard=fromEl.classList.contains('cvb');
+  sa.style.cssText=`box-shadow:${shadowOf(fromEl,1)};border-radius:${rs}`;sb.style.opacity=0;box.style.borderRadius=rs;sp.style.opacity=fromCard?1:0;
+  const c=pic.cloneNode(true);if(c.tagName==='IMG')c.decoding='sync';box.append(c,sp);g.append(sa,sb,box);
+  document.body.append(veil,g);fromEl.style.visibility='hidden';
+  me.stop=()=>{me.dead=true;g.remove();veil.remove();for(const e of me.hidden)e.style.visibility='';if(mo===me)mo=null};
+  const veilIn=veil.animate([{opacity:0},{opacity:1}],{duration:140,easing:'ease-out',fill:'forwards'});
+  let fly=null,t0=0,landed=null;
+  // fly to box r. The first launch also blends the looks; a later one (the guess was off) only moves.
+  const launch=(r,styleEl)=>{
+    const sx=r.width/r0.width,sy=r.height/r0.height,to=`translate(${r.left-r0.left}px,${r.top-r0.top}px) scale(${sx},${sy})`;
+    if(fly){const now=getComputedStyle(g).transform;fly.cancel();
+      fly=g.animate([{transform:now},{transform:to}],{duration:Math.max(180,FLY-(performance.now()-t0)),easing:EASE,fill:'forwards'});return}
+    t0=performance.now();const T={duration:FLY,easing:EASE,fill:'forwards'};
+    fly=g.animate([{transform:'none'},{transform:to}],T);
+    if(!styleEl)return;
+    const re=radii(styleEl,sx,sy),toCard=styleEl.classList.contains('cvb');
+    sb.style.cssText=`box-shadow:${shadowOf(styleEl,sx)};border-radius:${re};opacity:0`;
+    box.animate([{borderRadius:rs},{borderRadius:re}],T);
+    sa.animate([{opacity:1},{opacity:0}],T);sb.animate([{opacity:0},{opacity:1}],T);
+    if(toCard){sp.style.width=`${9/sx}px`;sp.style.borderRightWidth=`${1/sx}px`}
+    if(fromCard!==toCard)sp.animate([{opacity:fromCard?1:0},{opacity:toCard?1:0}],T);
+  };
+  const guess=Promise.resolve().then(predict).catch(()=>null).then(r=>{if(r&&!me.dead&&!landed)launch(r,document.querySelector(target()))});
   return (async()=>{
-    // swap only once the old page has faded out: the switch, and any scrolling it does, then can't be seen
-    try{await out.finished.catch(()=>{});await update();await steady()}
-    finally{
-      if(g)fromEl.style.visibility='';
-      // fade back in (always, even if building the page failed) from wherever the fade-out got to, so a quick
-      // update doesn't blink
-      const o=+getComputedStyle(st).opacity;st.animate([{opacity:o},{opacity:1}],{duration:260,easing:'ease-out'});out.cancel();
-    }
-    if(!g)return;
-    const to=document.querySelector(toSel()),r1=to?.getBoundingClientRect();
-    if(!to||!r1?.width){g.remove();return}
-    to.style.visibility='hidden';
-    // the copy is scaled, which would scale its rounded corners too (they grew, then snapped back on landing):
-    // its corners shrink by the same factor, so they look like the target's all the way
-    const sx=r1.width/r0.width,sy=r1.height/r0.height;
-    const fly=flight=g.animate([{transform:'none',borderRadius:radii(fromEl,1,1)},{transform:`translate(${r1.left-r0.left}px,${r1.top-r0.top}px) scale(${sx},${sy})`,borderRadius:radii(to,sx,sy)}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
-    fly.finished.catch(()=>{}).then(()=>{to.style.visibility='';g.remove();if(flight===fly)flight=null});
+    try{await Promise.all([veilIn.finished.catch(()=>{}),guess]);await update();await steady()}
+    catch(e){me.stop();throw e}
+    if(me.dead)return;
+    fromEl.style.visibility='';
+    const to=document.querySelector(target()),ra=to?.getBoundingClientRect();
+    if(to&&ra?.width){
+      landed=ra;to.style.visibility='hidden';me.hidden.push(to);
+      if(!fly)launch(ra,to);
+      else{
+        // compare where the flight ends with where the cover really is
+        const kf=fly.effect.getKeyframes(),last=new DOMMatrix(kf[kf.length-1].transform);
+        if(Math.abs(r0.left+last.e-ra.left)>2||Math.abs(r0.top+last.f-ra.top)>2||Math.abs(r0.width*last.a-ra.width)>2)launch(ra,to)}
+    }else g.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'});
+    const out=veil.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out',fill:'forwards'});veilIn.cancel();
+    await Promise.all([out.finished.catch(()=>{}),fly?.finished.catch(()=>{})]);
+    if(!me.dead)me.stop();
   })();
 }
-function enterBook(id,from){shelfY=scrollY;return morph(from,()=>showBook(id),()=>'#bCv')}
+// where the book page will show its cover: at the top of the page, which opens scrolled to the top
+let cvAt=null;
+function bookCoverAt(){
+  const k=innerWidth+'x'+innerHeight;
+  if(cvAt?.k!==k){const r=measureIn('book',()=>{const b=$('#bCv').getBoundingClientRect();return b.width?{left:b.left,top:b.top+scrollY,width:b.width,height:b.height}:null});if(!r)return null;cvAt={k,r}}
+  return cvAt.r;
+}
+function enterBook(id,from){shelfY=scrollY;return morph(from,{predict:bookCoverAt,update:()=>showBook(id),target:()=>'#bCv'})}
 async function leaveBook(){
-  const id=viewId;
-  // read the shelf before the transition starts: the screen is frozen while its update runs, so keep that short
-  let books=null;try{books=await getBooks()}catch{}
-  return morph($('#bCv'),async()=>{
-    viewId=null;view='shelf';showView('shelf');await renderShelf(books);scrollTo(0,shelfY);
-    // the shelf puts the book read last first, so the one you came from may have moved right off screen: only then
-    // scroll, just far enough to bring it in. A card still partly on screen (you tapped it there) stays put.
-    const card=document.querySelector(`#shelf .cvb[data-id="${CSS.escape(id)}"]`);
-    if(card){const r=card.getBoundingClientRect();
-      if(r.bottom<=0)scrollBy(0,r.top-16);else if(r.top>=innerHeight)scrollBy(0,r.bottom-innerHeight+16)}
-  },()=>`#shelf .cvb[data-id="${CSS.escape(id)}"]`);
+  const id=viewId,sel=`#shelf .cvb[data-id="${CSS.escape(id)}"]`;
+  let built=null,plan=null;
+  return morph($('#bCv'),{
+    // build the shelf (hidden) first, then work out where the card will be once the shelf's scroll is restored
+    async predict(){
+      let books=null;try{books=await getBooks()}catch{}
+      if(!books||view!=='book')return null;
+      built=renderShelf(books);
+      const m=measureIn('shelf',()=>{const c=$(sel);if(!c)return null;const r=c.getBoundingClientRect();
+        return{left:r.left,top:r.top+scrollY,width:r.width,height:r.height,maxY:Math.max(0,document.documentElement.scrollHeight-innerHeight)}});
+      if(!m)return null;
+      // the shelf puts the book read last first, so the one you came from may have moved right off screen: only
+      // then scroll, just far enough to bring it in. A card still partly on screen (you tapped it there) stays put.
+      let y=Math.min(shelfY,m.maxY);const vt=m.top-y;
+      if(vt+m.height<=0)y+=vt-16;else if(vt>=innerHeight)y+=vt+m.height-innerHeight+16;
+      y=Math.max(0,Math.min(m.maxY,y));
+      plan={y};return{left:m.left,top:m.top-y,width:m.width,height:m.height};
+    },
+    async update(){
+      viewId=null;view='shelf';showView('shelf');
+      if(plan){scrollTo(0,plan.y);await built;return}
+      await renderShelf();scrollTo(0,shelfY);
+      const card=$(sel);
+      if(card){const r=card.getBoundingClientRect();
+        if(r.bottom<=0)scrollBy(0,r.top-16);else if(r.top>=innerHeight)scrollBy(0,r.bottom-innerHeight+16)}
+    },
+    target:()=>sel});
 }
 const settle=(imgs,ms=350)=>Promise.race([Promise.all(imgs.filter(Boolean).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,ms))]);
 function dropCovers(id){for(const[k,im]of coverNodes)if(k.split(':')[1]===id){URL.revokeObjectURL(im.src);coverNodes.delete(k)}}
