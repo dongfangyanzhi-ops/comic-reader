@@ -1169,10 +1169,10 @@ function coverImg(blob,name,key,lazy){
 }
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 let shelfY=0;
-// shelf <-> book page: the page fades out, the next one is built while it can't be seen, then it fades in. Going in,
-// a copy of the tapped cover flies into the book page's cover; coming back it is a plain fade (a cover shrinking
-// back into its card read as the page zooming). Drawn by the app itself: Safari's view transitions draw the new
-// page too high near the top of a tab (where its toolbar sits) and then snap it down, which looked like a jump.
+// shelf <-> book page: the page fades out, the next one is built while it can't be seen, then it fades in while a
+// copy of the tapped cover flies into the book page's cover (and back into its card). Drawn by the app itself:
+// Safari's view transitions draw the new page too high near the top of a tab (where its toolbar sits) and then
+// snap it down, which looked like a jump.
 let flight=null;
 // wait until scrolling and the browser's own bars have stopped moving the page (Safari can grow or shrink its
 // toolbar right after a scroll jump), so the page fades in where it will stay. At most 450ms.
@@ -1181,6 +1181,11 @@ const steady=()=>new Promise(res=>{
   const f=()=>{const s=sig();if(s===last)same++;else{last=s;same=0}if(same>=3||performance.now()-t0>450)res();else requestAnimationFrame(f)};
   requestAnimationFrame(f);
 });
+// an element's corner radii as "h h h h / v v v v", divided by a scale
+function radii(el,sx,sy){
+  const cs=getComputedStyle(el),cs4=['TopLeft','TopRight','BottomRight','BottomLeft'].map(k=>cs[`border${k}Radius`].split(' ').map(parseFloat));
+  return cs4.map(r=>`${r[0]/sx}px`).join(' ')+' / '+cs4.map(r=>`${(r[1]??r[0])/sy}px`).join(' ');
+}
 function morph(fromEl,update,toSel){
   flight?.finish();
   if(RM.matches||document.hidden)return update();
@@ -1188,7 +1193,7 @@ function morph(fromEl,update,toSel){
   let g=null;
   if(r0?.width){
     g=document.createElement('div');
-    g.className='mghost';g.style.cssText=`left:${r0.left}px;top:${r0.top}px;width:${r0.width}px;height:${r0.height}px;border-radius:${getComputedStyle(fromEl).borderRadius}`;
+    g.className='mghost';g.style.cssText=`left:${r0.left}px;top:${r0.top}px;width:${r0.width}px;height:${r0.height}px;border-radius:${radii(fromEl,1,1)}`;
     const c=pic.cloneNode(true);if(c.tagName==='IMG')c.decoding='sync';g.append(c);document.body.append(g);
     fromEl.style.visibility='hidden';
   }
@@ -1206,7 +1211,10 @@ function morph(fromEl,update,toSel){
     const to=document.querySelector(toSel()),r1=to?.getBoundingClientRect();
     if(!to||!r1?.width){g.remove();return}
     to.style.visibility='hidden';
-    const fly=flight=g.animate([{transform:'none'},{transform:`translate(${r1.left-r0.left}px,${r1.top-r0.top}px) scale(${r1.width/r0.width},${r1.height/r0.height})`}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
+    // the copy is scaled, which would scale its rounded corners too (they grew, then snapped back on landing):
+    // its corners shrink by the same factor, so they look like the target's all the way
+    const sx=r1.width/r0.width,sy=r1.height/r0.height;
+    const fly=flight=g.animate([{transform:'none',borderRadius:radii(fromEl,1,1)},{transform:`translate(${r1.left-r0.left}px,${r1.top-r0.top}px) scale(${sx},${sy})`,borderRadius:radii(to,sx,sy)}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
     fly.finished.catch(()=>{}).then(()=>{to.style.visibility='';g.remove();if(flight===fly)flight=null});
   })();
 }
@@ -1222,7 +1230,7 @@ async function leaveBook(){
     const card=document.querySelector(`#shelf .cvb[data-id="${CSS.escape(id)}"]`);
     if(card){const r=card.getBoundingClientRect();
       if(r.bottom<=0)scrollBy(0,r.top-16);else if(r.top>=innerHeight)scrollBy(0,r.bottom-innerHeight+16)}
-  },null);
+  },()=>`#shelf .cvb[data-id="${CSS.escape(id)}"]`);
 }
 const settle=(imgs,ms=350)=>Promise.race([Promise.all(imgs.filter(Boolean).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,ms))]);
 function dropCovers(id){for(const[k,im]of coverNodes)if(k.split(':')[1]===id){URL.revokeObjectURL(im.src);coverNodes.delete(k)}}
