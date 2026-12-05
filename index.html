@@ -40,7 +40,7 @@ button,input{font:inherit;color:inherit}
 .pop{position:absolute;left:0;top:calc(100% + 10px);z-index:7;width:min(340px,calc(100vw - 32px));background:var(--card);border-radius:18px;padding:8px;box-shadow:0 0 0 1px var(--line),0 24px 60px -18px rgba(0,0,0,.45);transform-origin:28px 0}
 .pop:not([hidden]){animation:pop .22s cubic-bezier(.2,.8,.2,1.1)}
 .pop button{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:8px 12px;border:0;border-radius:12px;background:transparent;text-align:left;cursor:pointer}
-.pop button:hover,.pop button:active{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.pop button[hidden]{display:none}.pop button:hover,.pop button:active{background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .pop svg{width:30px;height:30px;flex:none;color:var(--red)}.pop b{display:block;font-size:16px}.pop small{display:block;color:var(--mute);font-size:13px;line-height:1.4}
 .stat{flex:0 1 340px;align-self:flex-start;background:var(--card);border-radius:20px;padding:16px 18px 14px;box-shadow:0 0 0 1px var(--line),0 18px 40px -26px rgba(0,0,0,.5)}
 .stk{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px;font-weight:600}
@@ -88,7 +88,6 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:900;lett
 @keyframes lift{from{transform:none}}
 .ghost.drop{transition:transform .2s cubic-bezier(.2,.8,.2,1)}.ghost.drop .cvb{transform:none}.ghost .more{display:none}
 body.dragging{cursor:grabbing}
-.chs>li{content-visibility:auto;contain-intrinsic-size:auto 260px}
 .cvb::after{content:"";position:absolute;top:0;bottom:0;left:0;width:9px;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,0))}
 .cvb .ph{position:absolute;inset:0;display:grid;place-items:center;padding:16px;font-weight:800;font-size:18px;line-height:1.3;text-align:center;color:var(--ink);overflow-wrap:anywhere}
 .pbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(0,0,0,.35)}.pbar i{display:block;height:100%;background:var(--red)}
@@ -101,8 +100,17 @@ body.dragging{cursor:grabbing}
 .tips{margin:6px 0 0;padding-left:1.3em;color:var(--mute);font-size:15px;max-width:46em}.tips li{margin:6px 0}.tips b{color:var(--ink);font-weight:600}
 .store{font-size:13px;color:var(--mute);margin:18px 0 0}
 .quick{margin:4px 0 0}.quick .link{padding:0}
-#bm{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.45)}#bm[hidden]{display:none}
-#bm:not([hidden]){animation:fade .2s}#bm:not([hidden]) .bmbox{animation:pop .28s cubic-bezier(.2,.8,.2,1.1)}
+#bm,#gh{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.45);overflow:auto}#bm[hidden],#gh[hidden]{display:none}
+#bm:not([hidden]),#gh:not([hidden]){animation:fade .2s}#bm:not([hidden]) .bmbox,#gh:not([hidden]) .bmbox{animation:pop .28s cubic-bezier(.2,.8,.2,1.1)}
+.ghbox{width:min(460px,100%);gap:12px}.ght{font-size:20px}.ghbox .sub{margin-top:4px}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:650}
+.fld input{min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;font-weight:400;transition:border-color .2s}.fld input:focus{border-color:var(--ink);outline:0}
+.ghhow{font-size:14px;color:var(--mute)}.ghhow summary{cursor:pointer;min-height:36px;display:flex;align-items:center;color:var(--ink);font-weight:600}
+.sec summary,.ghhow summary{list-style:none}.sec summary::-webkit-details-marker,.ghhow summary::-webkit-details-marker{display:none}
+.sec summary::before,.ghhow summary::before{content:'';width:7px;height:7px;margin:0 10px 0 2px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.sec[open] summary::before,.ghhow[open] summary::before{transform:rotate(45deg)}.ghhow ol{margin:4px 0 0;padding-left:1.3em}.ghhow li{margin:4px 0}.ghhow b{color:var(--ink)}.ghhow a{color:var(--red)}
+.ghst{margin:0;font-size:14px;color:var(--mute);min-height:1.5em}.ghst.err{color:var(--red)}
+.ghl{display:flex;justify-content:space-between}
 .btn{transition:transform .18s cubic-bezier(.2,.8,.2,1),background .2s,color .2s}.btn:active{transform:scale(.97)}
 .bmbox{width:min(400px,100%);background:var(--bg);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 30px 80px rgba(0,0,0,.4)}
 .bmh{display:flex;gap:14px;align-items:center;margin-bottom:6px}.bmh b{font-size:18px;overflow-wrap:anywhere}.bmh p{margin:4px 0 0;color:var(--mute);font-size:14px}
@@ -196,11 +204,21 @@ body.blurcv .cvb img,body.blurcv .bcv img,body.blurcv .bmc img{filter:blur(18px)
 .chk{display:flex;align-items:center;gap:10px;font-size:15px;min-height:40px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--red)}
 #busy{position:fixed;inset:0;z-index:9;display:none;place-items:center;background:rgba(0,0,0,.45);color:#fff;font-weight:600}
 #busy.on{display:grid;animation:fade .2s}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
+#job{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:4;width:min(440px,calc(100% - 28px));padding:12px 16px 14px;border-radius:18px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 24px 50px -20px rgba(0,0,0,.55);transform:translate(-50%,24px);opacity:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s}
+#job.on{transform:translate(-50%,0);opacity:1}
+.jt{font-weight:700;font-size:15px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jd{font-size:13px;color:var(--mute);min-height:1.4em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jbar{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:8px}.jbar i{display:block;height:100%;background:var(--red);transform-origin:0 50%;transform:scaleX(0);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+#job.spin .jbar i{width:30%;transform:none;animation:indet 1.1s ease-in-out infinite}@keyframes indet{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+.newb{position:absolute;left:12px;top:8px;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+::view-transition-old(root){animation:vtOut .16s ease-out both}
+::view-transition-new(root){animation:vtIn .36s cubic-bezier(.2,.8,.2,1) .05s both}
+@keyframes vtOut{to{opacity:0}}@keyframes vtIn{from{opacity:0;transform:translateY(10px)}}
 ::view-transition-group(bkcv){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(bkcv),::view-transition-new(bkcv){animation-duration:.42s;height:100%;object-fit:cover}
 .novt #vBook:not([hidden]),.novt #vShelf:not([hidden]){animation:fade .25s}
 #toast{position:fixed;left:50%;bottom:84px;z-index:10;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:rgba(20,20,22,.92);color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;max-width:calc(100% - 32px);text-align:center;transition:opacity .2s,transform .2s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+body:has(#job.on) #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media (max-width:600px){#count{min-width:0}#play span,#tocBtn span{display:none}#play,#tocBtn{padding:0 11px}#title .tb{display:none}}
 </style>
@@ -220,6 +238,7 @@ body.blurcv .cvb img,body.blurcv .bcv img,body.blurcv .bmc img{filter:blur(18px)
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
   <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h4l2 2.2h7A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
   <symbol id="i-zip" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></g><path d="M10 5h2M10 8h2M10 11h2M10 14h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="9.2" y="16" width="3.6" height="3" rx=".8" fill="currentColor"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5H6a4 4 0 0 1-.6-7.95A6 6 0 0 1 17 9.2a4.5 4.5 0 0 1 1 8.9"/><path d="M12 12v8M9 17l3 3 3-3"/></g></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
@@ -237,6 +256,7 @@ body.blurcv .cvb img,body.blurcv .bcv img,body.blurcv .bmc img{filter:blur(18px)
         <div class="pop" id="addMenu" role="menu" hidden>
           <button type="button" role="menuitem" id="addDir"><svg><use href="#i-folder"/></svg><span><b>文件夹</b><small>一本书的大文件夹，里面的小文件夹自动变成章节</small></span></button>
           <button type="button" role="menuitem" id="addZip"><svg><use href="#i-zip"/></svg><span><b>压缩包或图片</b><small>zip / cbz，可以一次选好几个，每个压缩包算一章</small></span></button>
+          <button type="button" role="menuitem" id="addGh"><svg><use href="#i-sync"/></svg><span><b>从 pica-cli 同步</b><small id="ghMenuSub">在 GitHub 上下好的漫画，自动放上书架</small></span></button>
         </div>
       </div>
     </div>
@@ -276,6 +296,7 @@ body.blurcv .cvb img,body.blurcv .bcv img,body.blurcv .bmc img{filter:blur(18px)
       <li>点 <b>＋</b> 后只有压缩包一项（iPadOS 18.4 以前不能选文件夹）：在“文件”里长按书的文件夹，点<b>压缩</b>，再加入这个 zip。</li>
       <li>加入时会把图片复制一份存进这个 App。以后点封面就能直接看，原文件夹移动或删掉也不影响，代价是多占一份 iPad 空间。不看的书点封面右上角的 <b>⋯</b> 删掉。</li>
       <li>长按封面拖到别的位置，可以给书架排序。</li>
+      <li>用 pica-cli 下漫画的话，点 <b>＋</b> 选<b>从 pica-cli 同步</b>，填一次令牌，以后打开 App 就会自动把新下载的书和章节放上来。</li>
       <li>Safari 里的书架和主屏幕图标打开的书架是分开的，建议都从主屏幕图标打开再加入书。</li>
     </ol>
   </details>
@@ -359,6 +380,24 @@ body.blurcv .cvb img,body.blurcv .bcv img,body.blurcv .bmc img{filter:blur(18px)
     <div class="row"><div class="lab"><span>条漫自动滚动速度</span><span id="spdV"></span></div><input type="range" id="speed" min="20" max="400" step="10"></div>
   </div>
 </div>
+<div id="gh" hidden>
+  <div class="bmbox ghbox" role="dialog" aria-labelledby="ghT">
+    <div><b id="ghT" class="ght">从 pica-cli 同步</b><p class="sub">在 GitHub Actions 里下好的漫画，打开这个 App 时自动放上书架，按章节分好。已经在书架上的书只补新章节。</p></div>
+    <label class="fld"><span>仓库</span><input id="ghRepo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="用户名/pica-cli"></label>
+    <label class="fld"><span>令牌（token）</span><input id="ghTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>
+    <details class="ghhow"><summary>怎么拿令牌</summary><ol>
+      <li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub 新建令牌</a>（Fine-grained token）。</li>
+      <li>名字随便填，有效期选一年。</li>
+      <li>Repository access 选 <b>Only select repositories</b>，只勾 pica-cli。</li>
+      <li>Permissions 里把 <b>Actions</b> 设成 <b>Read-only</b>，其他不用动。</li>
+      <li>生成后复制，粘贴到上面。令牌只存在这台 iPad 上，只能读下载结果，改不了你的仓库。</li>
+    </ol></details>
+    <label class="chk"><input type="checkbox" id="ghAuto">打开 App 时自动检查</label>
+    <p class="ghst" id="ghSt" role="status"></p>
+    <button class="btn pri" id="ghGo" type="button">保存并检查</button>
+    <div class="ghl"><button class="link" id="ghOff" type="button">断开</button><button class="link" id="ghCancel" type="button">关闭</button></div>
+  </div>
+</div>
 <div id="lock" hidden>
   <div class="lk" role="dialog" aria-labelledby="lkT">
     <svg class="lki"><use href="#i-lock"/></svg>
@@ -370,6 +409,7 @@ body.blurcv .cvb img,body.blurcv .bcv img,body.blurcv .bmc img{filter:blur(18px)
     <button class="lkl" id="lkForgot" type="button">忘记密码</button>
   </div>
 </div>
+<div id="job" hidden role="status" aria-live="polite"><div class="jh"><span class="jt" id="jobT"></span></div><div class="jd" id="jobD"></div><div class="jbar"><i id="jobBar"></i></div></div>
 <div id="busy"><div id="busyT">正在读取…</div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -392,35 +432,67 @@ const dirOf=p=>{const k=p.lastIndexOf('/');return k<0?'':p.slice(0,k)},baseOf=p=
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2400)}
 function busy(on,msg){$('#busy').classList.toggle('on',on);if(msg)$('#busyT').textContent=msg}
 
-/* ---- ZIP / CBZ, read in place: only the central directory, and each page when it is needed ---- */
-const u16=(v,o)=>v.getUint16(o,true),u32=(v,o)=>v.getUint32(o,true);
+/* ---- ZIP / CBZ, read in place: only the central directory, and each entry when it is needed.
+   The source is a File / Blob, or a remote file read by HTTP ranges: anything with .size and .slice(a,b).arrayBuffer() ---- */
+const u16=(v,o)=>v.getUint16(o,true),u32=(v,o)=>v.getUint32(o,true),u64=(v,o)=>Number(v.getBigUint64(o,true));
+const readAt=async(src,a,b)=>new DataView(await src.slice(a,b).arrayBuffer());
+const asBlob=async part=>part instanceof Blob?part:new Blob([await part.arrayBuffer()]);
 function decodeName(b,utf){if(utf)return new TextDecoder().decode(b);try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{}try{return new TextDecoder('gbk').decode(b)}catch{return new TextDecoder().decode(b)}}
-async function readZip(file){
-  const tl=Math.min(file.size,65557),tail=new DataView(await file.slice(file.size-tl).arrayBuffer());
+async function zipList(src,label){
+  const tl=Math.min(src.size,65557),tail=await readAt(src,src.size-tl,src.size);
   let e=-1;for(let i=tl-22;i>=0;i--)if(u32(tail,i)===0x06054b50){e=i;break}
-  if(e<0)throw new Error(`「${file.name}」不是有效的压缩包`);
-  const count=u16(tail,e+10),size=u32(tail,e+12),off=u32(tail,e+16);
-  if(off===0xffffffff||count===0xffff)throw new Error('暂不支持超过 4GB 的压缩包');
-  const cd=new DataView(await file.slice(off,off+size).arrayBuffer()),out=[];
+  if(e<0)throw new Error(`「${label}」不是有效的压缩包`);
+  let count=u16(tail,e+10),size=u32(tail,e+12),off=u32(tail,e+16);
+  if(off===0xffffffff||size===0xffffffff||count===0xffff){ // zip64: the real numbers sit in another record
+    if(e<20||u32(tail,e-20)!==0x07064b50)throw new Error(`「${label}」的目录读不了`);
+    const r=await readAt(src,u64(tail,e-12),u64(tail,e-12)+56);count=u64(r,32);size=u64(r,40);off=u64(r,48);
+  }
+  const cd=await readAt(src,off,off+size),out=[];
   for(let k=0,p=0;k<count&&p+46<=cd.byteLength;k++){
     if(u32(cd,p)!==0x02014b50)break;
-    const z={flags:u16(cd,p+8),method:u16(cd,p+10),csize:u32(cd,p+20),lo:u32(cd,p+42)},nl=u16(cd,p+28);
-    z.name=decodeName(new Uint8Array(cd.buffer,p+46,nl),z.flags&0x800);
-    p+=46+nl+u16(cd,p+30)+u16(cd,p+32);
+    const nl=u16(cd,p+28),xl=u16(cd,p+30),cl=u16(cd,p+32);
+    const z={flags:u16(cd,p+8),method:u16(cd,p+10),csize:u32(cd,p+20),usize:u32(cd,p+24),lo:u32(cd,p+42)};
+    z.name=decodeName(new Uint8Array(cd.buffer,cd.byteOffset+p+46,nl),z.flags&0x800);
+    if(z.usize===0xffffffff||z.csize===0xffffffff||z.lo===0xffffffff)for(let q=p+46+nl,end=q+xl;q+4<=end;q+=4+u16(cd,q+2)){
+      if(u16(cd,q)!==1)continue;let r=q+4;
+      if(z.usize===0xffffffff){z.usize=u64(cd,r);r+=8}if(z.csize===0xffffffff){z.csize=u64(cd,r);r+=8}if(z.lo===0xffffffff)z.lo=u64(cd,r);break;
+    }
+    p+=46+nl+xl+cl;
     const base=baseOf(z.name);
-    if(z.name.endsWith('/')||!IMG.test(base)||base.startsWith('.')||z.name.includes('__MACOSX'))continue;
-    out.push({path:z.name,get:()=>zipEntry(file,z)});
+    if(z.name.endsWith('/')||base.startsWith('.')||z.name.includes('__MACOSX'))continue;
+    if(IMG.test(base)||ARC.test(base))out.push(z);
   }
   return out;
 }
-async function zipEntry(file,z){
+async function zipEntry(src,z){
   if(z.flags&1)throw new Error('压缩包有密码，读不了');
-  const h=new DataView(await file.slice(z.lo,z.lo+30).arrayBuffer()),start=z.lo+30+u16(h,26)+u16(h,28);
-  const raw=file.slice(start,start+z.csize),type=MIME[ext(z.name)]||'';
+  const h=await readAt(src,z.lo,z.lo+30),start=z.lo+30+u16(h,26)+u16(h,28);
+  const raw=await asBlob(src.slice(start,start+z.csize)),type=MIME[ext(z.name)]||(ARC.test(z.name)?'application/zip':'');
   if(z.method===0)return new Blob([raw],{type});
   if(z.method!==8)throw new Error('这个压缩包用了不支持的压缩方式');
   if(typeof DecompressionStream==='undefined')throw new Error('系统版本太旧，无法解压，请升级 iPadOS');
   return new Blob([await new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob()],{type});
+}
+// entries of a zip: pictures, and zips inside it (zip:true) that are opened only when their turn comes
+async function readZip(src,label){return(await zipList(src,label)).map(z=>({path:z.name,zip:ARC.test(z.name),get:()=>zipEntry(src,z)}))}
+// a zip of chapter zips (what pica-cli makes: 书名/第1话.zip ...) holds one book per top folder
+function splitBooks(entries,fallback){
+  const books=new Map();
+  for(const e of entries){
+    const segs=e.path.split('/'),title=segs.length>1?segs[0]:fallback,path=segs.length>1?e.path:fallback+'/'+e.path;
+    if(!books.has(title))books.set(title,[]);
+    books.get(title).push({path,zip:e.zip,ord:books.get(title).length,get:e.get});
+  }
+  return[...books].map(([name,items])=>({name,items}));
+}
+// pictures inside chapter zips, for reading without adding to the shelf
+async function flatItems(items){
+  const out=[];
+  for(const it of items){
+    if(!it.zip){out.push({...it,ord:out.length});continue}
+    for(const e of await readZip(await it.get(),baseOf(it.path)))if(!e.zip)out.push({path:it.path+'/'+e.path,ord:out.length,get:e.get});
+  }
+  return out;
 }
 
 /* ---- opening: every folder (or zip) that holds images becomes a chapter ---- */
@@ -428,21 +500,34 @@ async function parseFiles(list){
   const files=[...list].filter(f=>!f.name.startsWith('.'));
   if(!files.length)return null;
   busy(true,`正在读取 ${files.length} 个文件…`);
-  const items=[];
+  const items=[],books=[];
   try{
     for(const f of files){
       const path=f._path||f.webkitRelativePath||f.name;
-      if(ARC.test(f.name))(await readZip(f)).forEach(e=>items.push({path:path+'/'+e.path,ord:items.length,get:e.get}));
+      if(ARC.test(f.name)){
+        const es=await readZip(f,f.name);
+        if(es.some(e=>e.zip))books.push(...splitBooks(es,f.name.replace(ARC,'')));
+        else es.forEach(e=>items.push({path:path+'/'+e.path,ord:items.length,get:e.get}));
+      }
       else if(IMG.test(f.name)||f.type.startsWith('image/'))items.push({path,ord:items.length,get:async()=>f});
     }
   }catch(err){busy(false);toast(err.message||'读取失败');return null}
   busy(false);
-  if(!items.length){toast('没有找到图片。支持 JPG、PNG、WebP、HEIC、GIF 和 ZIP / CBZ');return null}
-  const withDir=files.find(f=>(f._path||f.webkitRelativePath||'').includes('/'));
-  const name=withDir?(withDir._path||withDir.webkitRelativePath).split('/')[0]:files.length===1?files[0].name.replace(/\.[^.]+$/,''):`${files[0].name.replace(/\.[^.]+$/,'')} 等 ${files.length} 个文件`;
-  return{name,items};
+  if(items.length){
+    const withDir=files.find(f=>(f._path||f.webkitRelativePath||'').includes('/'));
+    const name=withDir?(withDir._path||withDir.webkitRelativePath).split('/')[0]:files.length===1?files[0].name.replace(/\.[^.]+$/,''):`${files[0].name.replace(/\.[^.]+$/,'')} 等 ${files.length} 个文件`;
+    books.unshift({name,items});
+  }
+  if(!books.length){toast('没有找到图片。支持 JPG、PNG、WebP、HEIC、GIF 和 ZIP / CBZ');return null}
+  return books;
 }
-async function openFiles(list){const p=await parseFiles(list);if(p)startBook(p.name,p.items,p.name+'|'+p.items.length,null)}
+async function openFiles(list){
+  const bs=await parseFiles(list);if(!bs)return;
+  let items=bs[0].items;
+  if(items.some(i=>i.zip)){busy(true,'正在解压…');try{items=await flatItems(items)}catch(e){busy(false);return toast(e.message||'读取失败')}busy(false)}
+  if(bs.length>1)toast(`这个压缩包里有 ${bs.length} 本书，临时只看第一本；加入书架会分成 ${bs.length} 本`);
+  startBook(bs[0].name,items,bs[0].name+'|'+items.length,null);
+}
 function startBook(name,items,id,shelfRec,startPage){
   closeBook(true);
   book={name,items,pages:[],chapters:[],urls:new Map(),pending:new Map(),id,shelf:shelfRec?shelfRec.id:null};
@@ -800,34 +885,80 @@ async function makeCover(blob){
     return await new Promise(r=>c.toBlob(r,'image/jpeg',.82))}
   catch{return null}finally{URL.revokeObjectURL(u)}
 }
+/* ---- adding to the shelf: one chapter at a time, so a big book shows up and grows while it is copied in,
+   and a book that is already there (same name) only gets the chapters it does not have yet ---- */
+let jobChain=Promise.resolve(),jobHideT=0;
+function job(title,detail,frac){
+  const el=$('#job');clearTimeout(jobHideT);
+  if(title==null){el.classList.remove('on');jobHideT=setTimeout(()=>{el.hidden=true},300);return}
+  el.hidden=false;requestAnimationFrame(()=>el.classList.add('on'));
+  $('#jobT').textContent=title;$('#jobD').textContent=detail||'';
+  $('#jobBar').style.transform=`scaleX(${frac==null?0:Math.max(.02,Math.min(1,frac))})`;$('#job').classList.toggle('spin',frac==null);
+}
+function jobDone(msg){job(msg,'',1);jobHideT=setTimeout(()=>job(null),2600)}
+// runs one import after another; resolves with what it added
+function enqueue(fn){const run=jobChain.then(fn);jobChain=run.catch(()=>{});return run}
 async function addToShelf(list){
-  const p=await parseFiles(list);if(!p)return;
-  let books=[];try{books=await getBooks()}catch{return toast('这个浏览器不能保存书架（可能开着无痕浏览），只能临时看')}
-  if(books.some(b=>b.name===p.name&&b.n===p.items.length))return toast(`「${p.name}」已经在书架上了`);
-  navigator.storage?.persist?.().catch(()=>{});
-  const L=layout(p.items,p.name),id=newId(),total=L.pages.length,STEP=12,multi=L.chapters.length>1,starts=new Set(L.chapters.map(c=>c.start)),chc={};let size=0,first=null;
-  busy(true,`正在加入书架 0 / ${total}`);
-  try{
-    for(let s=0;s<total;s+=STEP){
-      const part=L.pages.slice(s,s+STEP),blobs=await Promise.all(part.map(x=>x.get()));
-      if(!first)first=blobs[0];for(const b of blobs)size+=b.size;
-      await putPages(blobs.map((blob,k)=>({b:id,i:s+k,blob})));
-      if(multi)for(let k=0;k<blobs.length;k++)if(starts.has(s+k))chc[L.pages[s+k].path]=await makeCover(blobs[k]);
-      busy(true,`正在加入书架 ${Math.min(s+STEP,total)} / ${total}`);
-    }
-    await putBook({id,name:p.name,n:total,ch:L.chapters.length,size,added:Date.now(),last:0,cover:chc[L.pages[0].path]||await makeCover(first),chc,pages:L.pages.map(x=>x.path),prog:null});
-    busy(false);toast(`已加入书架：${p.name}`);renderView();
-  }catch(e){
-    busy(false);await delBook(id).catch(()=>{});
-    toast(e?.name==='QuotaExceededError'?'iPad 给这个 App 的空间不够了，删掉几本书再试':`没加进去：${e?.message||e}`);
+  const books=await parseFiles(list);if(!books)return;
+  let before;try{before=new Set((await getBooks()).map(b=>b.name))}catch{return toast('这个浏览器不能保存书架（可能开着无痕浏览），只能临时看')}
+  let added=0,chs=0,upd=0;
+  for(const bk of books){
+    try{const n=await enqueue(()=>importBook(bk.name,bk.items,books.length>1?` · 第 ${books.indexOf(bk)+1} / ${books.length} 本`:''));if(n){if(before.has(bk.name))upd++;else added++;chs+=n}}
+    catch(e){job(null);return toast(e?.name==='QuotaExceededError'?'iPad 给这个 App 的空间不够了，删掉几本书再试':`没加进去：${e?.message||e}`)}
   }
+  if(!added&&!upd)return jobDone(books.length>1?'这些书都已经在书架上了':`「${books[0].name}」已经在书架上了`);
+  if(books.length===1)return jobDone(added?`已加入书架：${books[0].name}`:`「${books[0].name}」加了 ${chs} 章新的`);
+  jobDone([added&&`加入了 ${added} 本书`,upd&&`${upd} 本补了新章节`].filter(Boolean).join('，'));
+}
+// returns how many chapters were added (0: nothing new); fresh:false adds them without the "+N 章" badge
+async function importBook(name,items,tag='',fresh=true){
+  let rec=(await getBooks()).find(b=>b.name===name)||null;
+  const exists=!!rec,old=exists&&fresh,have=new Set(rec?rec.pages.map(dirOf):[]),units=new Map();
+  for(const it of items){const k=it.zip?it.path:dirOf(it.path);if(have.has(k))continue;if(!units.has(k))units.set(k,[]);units.get(k).push(it)}
+  if(!units.size)return 0;
+  navigator.storage?.persist?.().catch(()=>{});
+  const keys=[...units.keys()].sort(coll.compare),label=`${exists?'更新':'加入'}「${name}」`;
+  if(!rec)rec={id:newId(),name,n:0,ch:0,size:0,added:Date.now(),last:0,cover:null,chc:{},pages:[],prog:null};
+  let saved=exists,done=0;
+  for(const k of keys){
+    const unit=units.get(k),chName=baseOf(k).replace(ARC,'');
+    const step=f=>job(label,(keys.length>1?`${chName} · 第 ${done+1} / ${keys.length} 章`:'正在复制图片')+tag,(done+f)/keys.length);
+    step(0);
+    let pages=unit;
+    if(unit[0].zip)pages=(await readZip(await unit[0].get(),chName)).filter(e=>!e.zip).map(e=>({path:k+'/'+e.path,get:e.get}));
+    pages.sort((x,y)=>coll.compare(dirOf(x.path),dirOf(y.path))||coll.compare(baseOf(x.path),baseOf(y.path)));
+    if(!pages.length){done++;continue}
+    const base=rec.n;let cv=null,size=0;
+    for(let i=0;i<pages.length;i+=12){
+      const part=pages.slice(i,i+12),blobs=await Promise.all(part.map(x=>x.get()));
+      await putPages(blobs.map((blob,j)=>({b:rec.id,i:base+i+j,blob})));
+      if(!i)cv=await makeCover(blobs[0]);
+      for(const bl of blobs)size+=bl.size;
+      step(Math.min(1,(i+12)/pages.length));
+    }
+    rec.pages.push(...pages.map(x=>x.path));rec.n=rec.pages.length;rec.size+=size;rec.chc[pages[0].path]=cv;
+    const L=layout(shelfItems(rec),name);rec.ch=L.chapters.length;
+    if(!old)rec.cover=rec.chc[L.pages[0].path]||rec.cover||cv;
+    if(old)rec.fresh=(rec.fresh||0)+1;
+    // keep what the reader saved meanwhile (progress, order); stop if the book was deleted during the import
+    const gone=await tx(['books'],'readwrite',t=>new Promise(res=>{const st=t.objectStore('books'),q=st.get(rec.id);q.onsuccess=()=>{const c=q.result;
+      if(saved&&!c)return res(true);
+      if(c){rec.prog=c.prog;rec.last=c.last;rec.order=c.order;if(old)rec.fresh=(c.fresh||0)+1;rec.chc={...c.chc,...rec.chc}}
+      st.put(rec);res(false)}}));
+    if(gone){await delBook(rec.id).catch(()=>{});return done}
+    saved=true;done++;
+    if(!book&&!drag)renderView();
+  }
+  return done;
 }
 // opt.page: open at this page of the sorted book (a chapter's first page); opt.fromStart: page 0; neither: resume
 async function openShelf(id,opt={}){
   let rec;try{rec=await getBook(id)}catch{}
   if(!rec)return toast('找不到这本书了');
+  if(rec.fresh)seen(id);
   startBook(rec.name,shelfItems(rec),'shelf:'+id,rec,opt.fromStart?0:opt.page);
 }
+const seen=id=>tx(['books'],'readwrite',t=>{const st=t.objectStore('books'),q=st.get(id);q.onsuccess=()=>{const c=q.result;if(c&&c.fresh){c.fresh=0;st.put(c)}}}).catch(()=>{});
 const shelfItems=rec=>rec.pages.map((path,i)=>({path,ord:i,get:()=>getPage(rec.id,i)}));
 let menuBook=null,delArm=false;
 function progText(bk){
@@ -848,12 +979,14 @@ async function renderShelf(){
     const li=document.createElement('li');li.className='bk';li.dataset.id=bk.id;li.style.setProperty('--i',k);
     const cv=document.createElement('button');cv.type='button';cv.className='cvb';cv.dataset.id=bk.id;cv.setAttribute('aria-label',`打开 ${bk.name}`);cv.append(coverImg(bk.cover,bk.name,'s:'+bk.id));
     if(bk.prog&&bk.prog.pct>0&&bk.prog.pct<100){const pb=document.createElement('div');pb.className='pbar';const i=document.createElement('i');i.style.width=bk.prog.pct+'%';pb.append(i);cv.append(pb)}
-    if(bk.prog?.pct>=100){const t=document.createElement('span');t.className='done-tag';t.textContent='读完';cv.append(t)}
+    if(bk.prog?.pct>=100&&!bk.fresh){const t=document.createElement('span');t.className='done-tag';t.textContent='读完';cv.append(t)}
+    if(bk.fresh){const t=document.createElement('span');t.className='newb';t.textContent=`+${bk.fresh} 章`;cv.append(t)}
     cv.onclick=()=>bk.ch>1?enterBook(bk.id,cv):openShelf(bk.id);
     const more=document.createElement('button');more.type='button';more.className='more';more.textContent='⋯';more.setAttribute('aria-label',`${bk.name} 的选项`);more.onclick=()=>openMenu(bk);
     const h=document.createElement('h3');h.textContent=bk.name;
     const m=document.createElement('p');m.textContent=progText(bk);
     li.append(cv,more,h,m);return li}));
+  await settle([...sh.querySelectorAll('img')].slice(0,18),250);
   renderStat();
   if(!books.length){$('#store').textContent='';return}
   navigator.storage?.persist?.().catch(()=>{});
@@ -895,8 +1028,10 @@ const coverNodes=new Map();let firstShelf=true;
 function coverImg(blob,name,key){
   if(coverNodes.has(key))return coverNodes.get(key);
   if(!blob){const d=document.createElement('div');d.className='ph';d.textContent=name;return d}
-  const im=new Image();im.alt='';im.decoding='async';im.className='fi';im.onload=()=>im.classList.add('ld');im.onerror=()=>im.classList.add('ld');
-  im.src=URL.createObjectURL(blob);coverNodes.set(key,im);return im;
+  const im=new Image();im.alt='';im.decoding='async';im.src=URL.createObjectURL(blob);coverNodes.set(key,im);
+  // a cover still loading a frame after it is shown fades in; one that is ready just appears (no flash)
+  requestAnimationFrame(()=>{if(!im.complete){im.classList.add('fi');const ok=()=>im.classList.add('ld');im.onload=ok;im.onerror=ok}});
+  return im;
 }
 // shelf <-> book page: a cross-fade, with the tapped cover flying into the book page's cover (and back)
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
@@ -915,10 +1050,12 @@ function leaveBook(){
   const id=viewId;
   return morph($('#bCv'),async()=>{viewId=null;view='shelf';await renderView();scrollTo(0,shelfY)},()=>`#shelf .cvb[data-id="${CSS.escape(id)}"]`);
 }
+const settle=(imgs,ms=350)=>Promise.race([Promise.all(imgs.filter(Boolean).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,ms))]);
 function dropCovers(id){for(const[k,im]of coverNodes)if(k.split(':')[1]===id){URL.revokeObjectURL(im.src);coverNodes.delete(k)}}
 async function showBook(id){
   let rec;try{rec=await getBook(id)}catch{}
   if(!rec){viewId=null;return renderView()}
+  if(rec.fresh)seen(id);
   const my=++bookSeq,switching=view!=='book'||viewId!==id;viewId=id;showView('book');if(switching)scrollTo(0,0);
   const L=layout(shelfItems(rec),rec.name),p=rec.prog,done=new Set(p?.done||[]),chc=rec.chc||{};
   const ci=p?L.chapters.findIndex(c=>p.page>=c.start&&p.page<=c.end):-1,reading=p&&p.pct<100&&ci>=0;
@@ -931,7 +1068,7 @@ async function showBook(id){
   $('#bFirst').hidden=!(reading&&p.page>0);$('#bFirst').onclick=()=>openShelf(id,{fromStart:true});
   $('#bMore').onclick=()=>openMenu(rec);
   const chs=$('#chs');
-  if(switching){chs.classList.add('enter');setTimeout(()=>chs.classList.remove('enter'),1400)}
+  if(switching&&!canVT()){chs.classList.add('enter');setTimeout(()=>chs.classList.remove('enter'),1400)}
   chs.replaceChildren(...L.chapters.map((c,k)=>{
     const li=document.createElement('li');li.className='bk';li.style.setProperty('--i',k);
     const path=L.pages[c.start].path,len=c.end-c.start+1;
@@ -945,6 +1082,8 @@ async function showBook(id){
     const h=document.createElement('h3');h.textContent=c.name;
     const m=document.createElement('p');m.textContent=meta;
     li.append(cv,h,m);return li}));
+  // let the covers on screen decode first (briefly), so the page shows up whole instead of filling in
+  await settle([$('#bCv img'),...[...chs.querySelectorAll('img')].slice(0,18)]);
   fillChapterCovers(rec,L,my);
 }
 // books added before chapter covers existed get theirs here, one at a time, and keep them
@@ -1077,7 +1216,7 @@ function hideLock(){if(!locked)$('#lock').hidden=true}
 async function lockNow(){
   if(!PV.on||locked||!store.get('cr:pin',null))return;
   if(pinResolve)endPin(null);
-  locked=true;if(book)setPlay(false);closeMenu();closeAdd();
+  locked=true;if(book)setPlay(false);closeMenu();closeAdd();$('#gh').hidden=true;
   let error='';
   for(;;){
     const v=await askPin('输入密码',{forgot:true,error});
@@ -1183,16 +1322,113 @@ function renderStat(){
   $('#stF').textContent=week?`最近 7 天 ${fmtDur(week)}`+(streak>1?` · 连续 ${streak} 天`:'')+` · 一共 ${fmtDur(TM.all)}`:'打开一本书开始看，这里会记下每天看了多久';
 }
 
+/* ---- pica-cli sync: each run of its GitHub Actions workflow leaves a zip ("artifact") of 书名/章节.zip.
+   New ones are read straight from GitHub by HTTP ranges, one chapter at a time, so nothing big sits in memory. ---- */
+const G=Object.assign({repo:'',token:'',auto:true,done:[],last:0,msg:'',err:false,api:'https://api.github.com'},store.get('cr:gh',{}));
+const saveG=()=>store.set('cr:gh',G);
+if(!G.repo&&/\.github\.io$/.test(location.hostname))G.repo=location.hostname.split('.')[0]+'/pica-cli';
+let syncing=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function gh(path){
+  let r;try{r=await fetch(`${G.api}/repos/${G.repo}${path}`,{headers:{Authorization:'Bearer '+G.token,Accept:'application/vnd.github+json'}})}
+  catch{throw new Error('连不上 GitHub，检查一下网络')}
+  if(r.status===401)throw new Error('令牌不对或者过期了，重新填一个');
+  if(r.status===403&&r.headers.get('x-ratelimit-remaining')==='0')throw new Error('访问 GitHub 太频繁了，过一会再试');
+  if(r.status===404||r.status===403)throw new Error('找不到这个仓库，或者令牌没有它的 Actions 读取权限');
+  if(!r.ok)throw new Error(`GitHub 出错了（${r.status}）`);
+  return r.json();
+}
+// GitHub answers the download with a short-lived signed link; follow it, keep the link, drop the body
+async function artifactUrl(id){
+  const ctl=new AbortController();let r;
+  try{r=await fetch(`${G.api}/repos/${G.repo}/actions/artifacts/${id}/zip`,{signal:ctl.signal,headers:{Authorization:'Bearer '+G.token}})}
+  catch{throw new Error('拿不到下载链接，检查一下网络')}
+  ctl.abort();
+  if(r.status===410)throw Object.assign(new Error('这个下载包已经过期了'),{gone:true});
+  if(r.status===401)throw new Error('令牌不对或者过期了，重新填一个');
+  if(r.url&&!r.url.startsWith(G.api))return r.url;
+  throw new Error(`拿不到下载链接（${r.status}）`);
+}
+// a file on the web, read in pieces; when the signed link runs out (403) a fresh one is fetched
+function remoteFile(getUrl,total){
+  let url=null;
+  async function range(a,b){
+    if(b<=a)return new ArrayBuffer(0);
+    for(let t=0;;t++){
+      url=url||await getUrl();
+      let r=null;try{r=await fetch(url,{headers:{Range:`bytes=${a}-${b-1}`}})}catch{}
+      if(r?.status===206)return r.arrayBuffer();
+      if(r?.status===200&&a===0&&b===total)return r.arrayBuffer();
+      if(t>=4)throw new Error(r?`下载失败（${r.status}）`:'网络断了，下载没完成');
+      if(!r||r.status>=500)await sleep(1500*(t+1));else url=null;
+    }
+  }
+  const part=(a,b)=>({size:b-a,slice:(x=0,y=b-a)=>part(a+Math.max(0,x),a+Math.min(y,b-a)),arrayBuffer:()=>range(a,b)});
+  return part(0,total);
+}
+function ghStatus(m,err=false){G.msg=m;G.err=err;saveG();const el=$('#ghSt');el.textContent=m;el.classList.toggle('err',err)}
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'刚刚':m<60?`${m} 分钟前`:m<1440?`${Math.round(m/60)} 小时前`:day(t)};
+async function sync(manual){
+  if(syncing||!G.token||!G.repo)return;
+  syncing=true;G.last=Date.now();saveG();
+  if(manual)job('正在检查 pica-cli 有没有新下载…','',null);
+  let chs=0;const made=new Set();
+  try{
+    const j=await gh('/actions/artifacts?per_page=100');
+    const fresh=(j.artifacts||[]).filter(a=>!a.expired&&!G.done.includes(a.id)).sort((a,b)=>a.created_at<b.created_at?-1:1);
+    for(const [k,a] of fresh.entries()){
+      const tag=fresh.length>1?` · 下载包 ${k+1} / ${fresh.length}`:'';
+      job('发现新下载',`${fmt(a.size_in_bytes)} · 正在读取目录${tag}`,null);
+      try{
+        const es=await readZip(remoteFile(()=>artifactUrl(a.id),a.size_in_bytes),a.name);
+        for(const bk of splitBooks(es,a.name)){const n=await enqueue(()=>importBook(bk.name,bk.items,tag,!made.has(bk.name)));if(n){made.add(bk.name);chs+=n}}
+      }catch(e){if(!e.gone)throw e}
+      G.done=[...G.done,a.id].slice(-300);saveG();
+    }
+    const msg=chs?`${made.size} 本书，共 ${chs} 章`:'没有新下载的漫画';
+    ghStatus(`${day(Date.now())} ${new Date().toTimeString().slice(0,5)} 检查过 · ${chs?'加入了 '+msg:msg}`);
+    if(chs||manual)jobDone(chs?`同步完成：${msg}`:msg);else job(null);
+  }catch(e){
+    const m=e?.name==='QuotaExceededError'?'iPad 给这个 App 的空间不够了，删掉几本书再试':e?.message||String(e);
+    ghStatus(m,true);job(null);toast('pica-cli 同步没完成：'+m);
+  }finally{syncing=false}
+}
+function autoSync(){if(G.auto&&G.token&&navigator.onLine!==false&&Date.now()-G.last>5*6e4)sync(false)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(autoSync,1000)});
+function openGh(){
+  closeAdd();
+  $('#ghRepo').value=G.repo;$('#ghTok').value='';$('#ghTok').placeholder=G.token?'已保存（不换就留空）':'github_pat_…';
+  $('#ghAuto').checked=G.auto;$('#ghOff').hidden=!G.token;$('#ghGo').textContent=G.token?'保存并检查':'连接并检查';
+  ghStatus(G.msg||'',G.err);$('#gh').hidden=false;
+}
+$('#addGh').onclick=openGh;
+$('#ghCancel').onclick=()=>{$('#gh').hidden=true};
+$('#gh').addEventListener('click',e=>{if(e.target.id==='gh')$('#gh').hidden=true});
+$('#ghAuto').onchange=e=>{G.auto=e.target.checked;saveG()};
+$('#ghGo').onclick=async()=>{
+  const repo=$('#ghRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/(\.git)?\/?$/,''),tok=$('#ghTok').value.trim();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo))return ghStatus('仓库要写成「用户名/仓库名」',true);
+  if(!tok&&!G.token)return ghStatus('先把令牌粘贴进来',true);
+  const keep={repo:G.repo,token:G.token};G.repo=repo;if(tok)G.token=tok;
+  ghStatus('正在连接…');$('#ghGo').disabled=true;
+  try{await gh('/actions/artifacts?per_page=1')}catch(e){Object.assign(G,keep);saveG();$('#ghGo').disabled=false;return ghStatus(e.message,true)}
+  $('#ghGo').disabled=false;G.auto=$('#ghAuto').checked;saveG();
+  $('#gh').hidden=true;sync(true);
+};
+$('#ghOff').onclick=()=>{G.token='';saveG();$('#ghOff').hidden=true;$('#ghTok').placeholder='github_pat_…';ghStatus('已断开，令牌已经从这台设备上删掉')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#gh').hidden)$('#gh').hidden=true});
+
 /* ---- start screen wiring ---- */
 const inAD=$('#inAddDir'),inAZ=$('#inAddZip'),inF=$('#inFiles');
 // One "+". A file picker on iPad shows either folders or files, never both, so "+" asks which one;
-// what comes back (folder, zips, loose pictures) is sorted out by parseFiles. Without folder picking it goes straight to files.
+// what comes back (folder, zips, loose pictures) is sorted out by parseFiles. Without folder picking the folder item is hidden.
 const canDir='webkitdirectory' in inAD;
+if(!canDir)$('#addDir').hidden=true;
 function closeAdd(){$('#addMenu').hidden=true;$('#add').setAttribute('aria-expanded','false')}
 $('#add').onclick=e=>{
   e.stopPropagation();
-  if(!canDir)return inAZ.click();
-  const m=$('#addMenu'),open=m.hidden;m.hidden=!open;$('#add').setAttribute('aria-expanded',String(open));
+  const m=$('#addMenu'),open=m.hidden;m.hidden=!open;
+  if(open)$('#ghMenuSub').textContent=G.token?`已连接 ${G.repo}${G.last?' · '+ago(G.last)+'检查过':''}`:'在 GitHub 上下好的漫画，自动放上书架';$('#add').setAttribute('aria-expanded',String(open));
   if(open)$('#addDir').focus({preventScroll:true});
 };
 document.addEventListener('click',e=>{if(!$('#addMenu').hidden&&!e.target.closest('#addMenu'))closeAdd()});
@@ -1219,7 +1455,7 @@ document.addEventListener('drop',async e=>{
   try{for(const en of ens)await walk(en,'')}catch{}
   busy(false);addToShelf(out);
 });
-renderSettings();applyPrivacy();renderView();if(PV.on)lockNow();
+renderSettings();applyPrivacy();renderView();if(PV.on)lockNow();setTimeout(autoSync,1500);
 window.comicReader={open:openFiles,add:addToShelf};
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
