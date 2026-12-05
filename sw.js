@@ -1,6 +1,6 @@
 // Offline cache: answer from the cache at once, refresh it from the network in the background.
 // Bump VERSION when the file list changes.
-const VERSION = 'comic-reader-v18';
+const VERSION = 'comic-reader-v19';
 const FILES = ['./', './index.html', './manifest.webmanifest', './seal-64.png', './seal-180.png', './seal-192.png', './seal-512.png', './seal-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -17,7 +17,9 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const u = new URL(req.url);
+  if (req.method !== 'GET' || u.origin !== location.origin) return;
+  if (u.pathname.includes('/launch-test/')) return; // the launch test page always comes straight from the site
   e.respondWith(caches.open(VERSION).then(async cache => {
     const hit = await cache.match(req, { ignoreSearch: true });
     const net = fetch(req).then(res => {
