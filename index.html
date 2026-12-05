@@ -557,7 +557,7 @@ function startBook(name,items,id,shelfRec,startPage){
   if(startPage!=null){if(nc>1)toast(CH().name+(cur>CH().start?` · 第 ${cur-CH().start+1} 页`:''))}
   else if(cur)toast(`从上次读到的「${nc>1?CH().name+' ':''}第 ${cur-CH().start+1} 页」继续`);
   else if(nc>1)toast(`识别到 ${nc} 个章节，点屏幕中间可以打开目录`);
-  showHud(true);awake(true);
+  hideHud();awake(true);
 }
 function sortPages(){
   const keep=book.pages[cur]?.path,L=layout(book.items,book.name);
@@ -889,22 +889,24 @@ function pointerEnd(e){
   // the touch was cancelled. A short tap that never moved still turns the page, so one tap is always enough.
   if(e.type==='pointercancel'){if(!moved&&quick)tap(gx,gy);return}
   if(!moved)return tap(e.clientX,e.clientY);
-  if(Z.s===1&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.2)dx>0?goLeft():goRight();
+  if(Z.s===1&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.2){hideHud();dx>0?goLeft():goRight()}
 }
 stage.addEventListener('pointerup',pointerEnd);stage.addEventListener('pointercancel',pointerEnd);
 function tap(x,y){
   if($('#panel').classList.contains('on'))return togglePanel(false);
   const W=stage.clientWidth,zone=x<W*.3?'L':x>W*.7?'R':'C';
-  if(Z.s===1&&zone!=='C')return zone==='L'?goLeft():goRight();
+  if(Z.s===1&&zone!=='C'){hideHud();return zone==='L'?goLeft():goRight()}
   const now=performance.now();
   if(now-lastTap<300){clearTimeout(tapT);lastTap=0;if(Z.s>1)resetZoom();else{Z.s=2.5;Z.tx=x-x*2.5;Z.ty=y-y*2.5;applyZoom()}return}
   lastTap=now;tapT=setTimeout(toggleHud,280);
 }
 let wheelAt=0;
-stage.addEventListener('wheel',e=>{e.preventDefault();if(Z.s>1||performance.now()-wheelAt<350||Math.abs(e.deltaY)<8)return;wheelAt=performance.now();e.deltaY>0?next():prev()},{passive:false});
+stage.addEventListener('wheel',e=>{e.preventDefault();if(Z.s>1||performance.now()-wheelAt<350||Math.abs(e.deltaY)<8)return;wheelAt=performance.now();hideHud();e.deltaY>0?next():prev()},{passive:false});
 
 /* ---- bars, panel, fullscreen ---- */
 function showHud(autoHide){reader.classList.remove('hud-off');clearTimeout(hudT);if(autoHide)hudT=setTimeout(()=>{if(!$('#panel').classList.contains('on'))reader.classList.add('hud-off')},2500)}
+// the bars come up only when the middle of the page is tapped; opening a book or turning a page puts them away
+function hideHud(){clearTimeout(hudT);togglePanel(false);reader.classList.add('hud-off')}
 function toggleHud(){if(reader.classList.contains('hud-off'))showHud(false);else{reader.classList.add('hud-off');togglePanel(false)}}
 function togglePanel(on){$('#panel').classList.toggle('on',on);$('#gear').setAttribute('aria-expanded',on);if(on)showHud(false)}
 $('#gear').onclick=()=>togglePanel(!$('#panel').classList.contains('on'));
@@ -929,10 +931,10 @@ document.addEventListener('keydown',e=>{
   const k=e.key;
   if(k==='Escape'){if($('#grid').classList.contains('on'))openGrid(false);else if($('#toc').classList.contains('on'))openToc(false);else if(endOn)hideEnd();else togglePanel(false);return}
   if($('#toc').classList.contains('on')||$('#grid').classList.contains('on'))return;
-  if(k==='ArrowLeft'&&(S.mode!=='scroll'||endOn)){e.preventDefault();goLeft()}
-  else if(k==='ArrowRight'&&(S.mode!=='scroll'||endOn)){e.preventDefault();goRight()}
-  else if(k===' '||k==='PageDown'){if(endOn&&e.target.tagName==='BUTTON')return;e.preventDefault();next()}
-  else if(k==='PageUp'){e.preventDefault();prev()}
+  if(k==='ArrowLeft'&&(S.mode!=='scroll'||endOn)){e.preventDefault();hideHud();goLeft()}
+  else if(k==='ArrowRight'&&(S.mode!=='scroll'||endOn)){e.preventDefault();hideHud();goRight()}
+  else if(k===' '||k==='PageDown'){if(endOn&&e.target.tagName==='BUTTON')return;e.preventDefault();hideHud();next()}
+  else if(k==='PageUp'){e.preventDefault();hideHud();prev()}
   else if(k==='f'||k==='F')$('#full').click();
   else if(k==='p'||k==='P')$('#play').click();
   else if(k==='t'||k==='T')openToc(true);
